@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Arca Verde — Plataforma de Reciclagem Coletiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g950:#0d2b1a;--g900:#143e24;--g700:#21663b;--g600:#297a47;--g500:#38985b;--g200:#c5e5d0;--g100:#e6f4eb;--g50:#f2f9f4;
+  --bg:#f5f7f5;--bg-desk:#1b241e;--surf:#ffffff;--bd:#e3e9e4;--bd-s:#cdd7cf;
+  --t1:#15211a;--t2:#56665c;--t3:#7d8e83;
+  --amb-t:#a16207;--amb-b:#fef7e6;--blu-t:#1d5fa7;--blu-b:#edf4fc;--pur-t:#6d28d9;--pur-b:#f3e8ff;--red-t:#b91c1c;--red-b:#fef2f2;
+  --r-sm:10px;--r-md:16px;--r-lg:22px;--r-p:999px;
+  --sh-xs:0 1px 2px rgba(16,36,24,.04);--sh-sm:0 4px 12px rgba(16,36,24,.06);--sh-md:0 12px 32px rgba(16,36,24,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--t1);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center}
+.hidden{display:none!important}
+.app-shell{width:100%;height:100vh;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;transition:max-width .25s ease}
+@media(min-width:520px){
+  body{background:radial-gradient(circle at top,#23382a 0%,var(--bg-desk) 100%);padding:18px}
+  .app-shell{max-width:440px;height:min(880px,calc(100dvh - 36px));border-radius:30px;border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 64px rgba(0,0,0,.42)}
+  .app-shell.admin-mode{max-width:980px}
+}
+.icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon-sm{width:16px;height:16px}.icon-lg{width:24px;height:24px}
+
+/* Auth */
+.auth-screen{position:absolute;inset:0;z-index:300;background:linear-gradient(180deg,var(--g900) 0%,var(--g700) 31%,var(--bg) 31%,var(--bg) 100%);display:flex;flex-direction:column;align-items:center;padding:24px 18px 30px;overflow-y:auto}
+.auth-header{text-align:center;color:#fff;margin-bottom:16px}
+.brand-mark{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:#a8e6bc}
+.auth-header h1{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.auth-header p{font-size:12px;color:rgba(255,255,255,.84);margin-top:3px}
+.auth-card{background:var(--surf);border-radius:var(--r-lg);padding:20px 18px;border:1px solid var(--bd);box-shadow:var(--sh-md);width:100%;max-width:390px}
+.auth-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.auth-card h2{font-size:17px;font-weight:700}
+
+/* Pills & Alerts */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;padding:4px 9px;border-radius:var(--r-p);white-space:nowrap}
+.pill-green{color:var(--g700);background:var(--g100)}
+.pill-dark{background:rgba(255,255,255,.15);color:#d6f5e0}
+.pill-amber{background:var(--amb-b);color:var(--amb-t)}
+.pill-blue{background:var(--blu-b);color:var(--blu-t)}
+.pill-purple{background:var(--pur-b);color:var(--pur-t)}
+.pill-red{background:var(--red-b);color:var(--red-t)}
+.pill-gray{background:var(--bg);color:var(--t2);border:1px solid var(--bd)}
+.alert-box{font-size:12px;font-weight:500;padding:10px 12px;border-radius:var(--r-sm);margin-bottom:12px;display:none;line-height:1.45}
+.alert-box.error{background:var(--red-b);color:var(--red-t);border:1px solid #fecaca}
+.alert-box.success{background:var(--g100);color:var(--g900);border:1px solid var(--g200)}
+.alert-box.info{background:var(--blu-b);color:var(--blu-t);border:1px solid #bfdbfe}
+.alert-box.visible{display:block}
+.demo-note{font-size:11px;color:var(--t2);background:var(--bg);border:1px solid var(--bd);border-radius:var(--r-sm);padding:9px 11px;margin-top:12px;line-height:1.45}
+
+/* Forms & Buttons */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px;letter-spacing:.01em}
+.field input,.field select,.field textarea{width:100%;height:42px;padding:0 12px;border:1.5px solid var(--bd-s);border-radius:11px;font-size:13.5px;color:var(--t1);background:var(--surf);outline:none;transition:border-color .18s,box-shadow .18s}
+.field textarea{height:auto;min-height:62px;padding:9px 12px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g700);box-shadow:0 0 0 3px rgba(33,102,59,.12)}
+.field input.code-input{height:48px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:700;text-align:center;letter-spacing:1.4px;text-transform:uppercase}
+.field-hint{font-size:11px;color:var(--t3);margin-top:4px;line-height:1.4}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid-reg{display:grid;grid-template-columns:88px 1fr;gap:10px}
+.code-preview{display:flex;align-items:center;justify-content:space-between;background:var(--g50);border:1px dashed var(--g500);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--t2)}
+.code-preview strong,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--g900)}
+.btn{width:100%;height:43px;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;transition:background-color .16s,transform .1s,border-color .16s}
+.btn:active{transform:scale(.985)}
+.btn-sm{height:35px;padding:0 12px;font-size:12px;width:auto;border-radius:10px}
+.btn-primary{background:var(--g700);color:#fff}.btn-primary:hover{background:var(--g900)}
+.btn-soft{background:var(--g100);color:var(--g900)}.btn-soft:hover{background:var(--g200)}
+.btn-outline{background:var(--surf);color:var(--t1);border:1.5px solid var(--bd-s)}.btn-outline:hover{border-color:var(--g700);color:var(--g700)}
+.btn-admin{background:#18241d;color:#d6f5e0}.btn-admin:hover{background:#0e1712}
+.btn-gap{margin-top:9px}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:11px;color:var(--t3)}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--bd)}
+
+/* Welcome & Toast */
+#screen-welcome{position:absolute;inset:0;z-index:450;background:linear-gradient(145deg,var(--g950) 0%,var(--g700) 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;padding:30px;opacity:0;pointer-events:none;transition:opacity .32s ease}
+#screen-welcome.active{opacity:1;pointer-events:all}
+.welcome-emblem{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:#a8e6bc;margin-bottom:18px;animation:popIn .5s ease forwards}
+.welcome-title{font-size:23px;font-weight:700;opacity:0;animation:slideUp .45s ease .15s forwards}
+.welcome-sub{font-size:12.5px;color:rgba(255,255,255,.88);background:rgba(255,255,255,.12);padding:6px 14px;border-radius:var(--r-p);margin-top:9px;opacity:0;animation:slideUp .45s ease .28s forwards}
+@keyframes popIn{0%{transform:scale(.75);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.toast-banner{position:absolute;top:16px;left:16px;right:16px;z-index:460;background:var(--g950);color:#fff;border:1px solid rgba(142,224,169,.4);border-radius:16px;padding:13px 15px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh-md);transform:translateY(-130%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.toast-banner.active{transform:translateY(0)}
+.toast-icon{width:38px;height:38px;border-radius:12px;background:rgba(142,224,169,.18);color:#8ee0a9;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast-banner h4{font-size:13px;font-weight:700;color:#8ee0a9}
+.toast-banner p{font-size:11.5px;color:rgba(255,255,255,.88);margin-top:2px}
+
+/* Resident Screens */
+.tab-screen,.sub-screen{position:absolute;inset:0;overflow-y:auto;padding:0 0 calc(90px + env(safe-area-inset-bottom)) 0;background:var(--bg);display:none;-webkit-overflow-scrolling:touch}
+.tab-screen.active,.sub-screen.active{display:block;animation:tabFade .2s ease}
+.sub-screen{z-index:120;padding-bottom:30px}
+@keyframes tabFade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.pad{padding:0 16px}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 12px;gap:10px}
+.top-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mini{width:36px;height:36px;border-radius:11px;background:var(--g900);color:#a8e6bc;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.top-bar h1{font-size:16px;font-weight:700;line-height:1.2}
+.top-bar p{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:7px}
+.icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--bd);background:var(--surf);color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.16s}
+.icon-btn:hover{color:var(--g700);border-color:var(--g200);background:var(--g50)}
+
+/* Hero & Cards */
+.hero-card{background:linear-gradient(145deg,var(--g950) 0%,var(--g900) 55%,var(--g700) 100%);color:#fff;border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm);position:relative;overflow:hidden}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
+.hero-id{display:flex;align-items:center;gap:11px;min-width:0}
+.hero-avatar{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.14);color:#b7f0ca;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-id h2{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-code{display:inline-block;font-size:11px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#c5f3d5;background:rgba(255,255,255,.12);padding:3px 8px;border-radius:6px;margin-top:4px}
+.level-pill{background:#8ee0a9;color:var(--g950);padding:5px 10px;border-radius:var(--r-p);font-size:11px;font-weight:700;white-space:nowrap}
+.xp-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.xp-row span{color:rgba(255,255,255,.8)}
+.progress-track{width:100%;height:8px;border-radius:var(--r-p);background:rgba(255,255,255,.18);overflow:hidden}
+.progress-track.light{background:#e8eee9}
+.progress-fill{height:100%;border-radius:var(--r-p);background:#8ee0a9;transition:width .5s ease}
+.progress-fill.green{background:var(--g600)}
+.progress-fill.amber{background:#d99b1e}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.kpi-mini{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:13px 8px;text-align:center;box-shadow:var(--sh-xs)}
+.kpi-mini strong{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi-mini span{display:block;font-size:10.5px;color:var(--t2);margin-top:3px}
+
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:15px;box-shadow:var(--sh-xs)}
+.card+.card{margin-top:10px}
+.cta-card{background:var(--surf);border:1px solid var(--g200);border-radius:var(--r-lg);padding:16px;margin-top:12px;box-shadow:var(--sh-sm)}
+.cta-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+.cta-icon{width:42px;height:42px;border-radius:13px;background:var(--g100);color:var(--g700);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cta-card h3{font-size:15px;font-weight:700;margin-bottom:3px}
+.cta-card p{font-size:12px;color:var(--t2);line-height:1.45}
+
+.recent-wrap{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;margin-top:12px}
+.recent-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recent-left{display:flex;align-items:center;gap:10px;min-width:0}
+.recent-dot{width:34px;height:34px;border-radius:10px;background:var(--g50);color:var(--g700);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.recent-top h4{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-top p{font-size:11px;color:var(--t2);margin-top:2px}
+.recent-footer{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:10px;border-top:1px solid var(--bd);gap:8px}
+.link-btn{background:none;border:none;color:var(--g700);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 0}
+.link-btn:hover{text-decoration:underline}
+
+/* Page Banners & Sections */
+.page-banner{background:linear-gradient(145deg,var(--g950) 0%,var(--g700) 100%);color:#fff;padding:20px 16px 18px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;margin-bottom:14px}
+.banner-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.page-banner h2{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.page-banner p{font-size:12px;color:rgba(255,255,255,.82);line-height:1.45}
+.page-head-simple{padding:20px 16px 10px}
+.page-head-simple h2{font-size:19px;font-weight:700}
+.page-head-simple p{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.45}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 9px;gap:8px}
+.sec-head h3{font-size:14.5px;font-weight:700}
+.sec-head span{font-size:11px;color:var(--t3)}
+
+/* Metrics & Charts */
+.metric-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;box-shadow:var(--sh-xs)}
+.m-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.m-icon.green{background:var(--g100);color:var(--g700)}
+.m-icon.blue{background:var(--blu-b);color:var(--blu-t)}
+.m-icon.amber{background:var(--amb-b);color:var(--amb-t)}
+.m-icon.purple{background:var(--pur-b);color:var(--pur-t)}
+.m-val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.m-lbl{font-size:11px;color:var(--t2);margin-top:4px}
+.bar-chart{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:8px;height:130px;padding-top:16px}
+.bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.bar-val{font-size:10px;font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums}
+.bar-track{width:100%;max-width:28px;flex:1;background:var(--g50);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.bar-fill{width:100%;background:var(--g200);border-radius:7px;transition:height .45s ease}
+.bar-col.current .bar-fill{background:linear-gradient(180deg,var(--g500),var(--g700))}
+.bar-col.current .bar-val,.bar-col.current .bar-lbl{color:var(--g700);font-weight:700}
+.bar-lbl{font-size:10px;font-weight:600;color:var(--t3)}
+.mat-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.mat-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.mat-top span{color:var(--t2);font-weight:500}
+.comm-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.comm-total{font-size:19px;font-weight:700;color:var(--g700);font-variant-numeric:tabular-nums;white-space:nowrap}
+.comm-stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 6px;text-align:center}
+.comm-stat .m-icon{margin:0 auto 7px;width:28px;height:28px}
+.comm-stat strong{display:block;font-size:14px;font-weight:700}
+.comm-stat span{display:block;font-size:10px;color:var(--t2);margin-top:2px;line-height:1.25}
+
+/* History, Achievements, Rewards, Ranking, Guide */
+.filter-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.filter-bar select,.filter-bar input{height:36px;padding:0 8px;border:1.5px solid var(--bd-s);border-radius:10px;font-size:12px;background:var(--surf);color:var(--t1);outline:none}
+.hist-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;margin-bottom:10px;box-shadow:var(--sh-xs)}
+.hist-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.hist-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:11.5px;padding-top:8px;border-top:1px solid var(--bd)}
+.hist-grid div span{color:var(--t3);display:block;font-size:10px}
+.hist-grid div strong{color:var(--t1);font-weight:600}
+
+.challenge-card{background:linear-gradient(135deg,var(--g950),var(--g700));color:#fff;border-radius:var(--r-lg);padding:17px;margin-bottom:14px;box-shadow:var(--sh-sm)}
+.challenge-card h3{font-size:15px;font-weight:700;margin:6px 0 4px}
+.challenge-card p{font-size:12px;color:rgba(255,255,255,.84);line-height:1.45;margin-bottom:12px}
+
+.ach-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start}
+.ach-card.unlocked{border-color:var(--g500);background:linear-gradient(180deg,#fff 0%,var(--g50) 100%)}
+.ach-icon{width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--t3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ach-card.unlocked .ach-icon{background:var(--g100);color:var(--g700)}
+.ach-body{flex:1;min-width:0}
+.ach-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ach-body h4{font-size:13.5px;font-weight:600}
+.ach-body p{font-size:11.5px;color:var(--t2);margin:3px 0 8px;line-height:1.35}
+.ach-prog-row{display:flex;justify-content:space-between;font-size:10.5px;color:var(--t2);margin-bottom:4px}
+
+.reward-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;margin-bottom:9px}
+.reward-card.unlocked{border-color:var(--g500);background:linear-gradient(180deg,#fff,var(--g50))}
+.reward-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.reward-title{display:flex;align-items:center;gap:10px}
+.reward-card h4{font-size:13.5px;font-weight:600}
+.reward-card p{font-size:11px;color:var(--t2);margin-top:2px}
+
+.rank-item{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px}
+.rank-item.is-me{border-color:var(--g600);background:var(--g50)}
+.rank-pos{width:30px;height:30px;border-radius:10px;background:var(--bg);color:var(--t2);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-pos.p1{background:var(--amb-b);color:var(--amb-t)}.rank-pos.p2{background:#eef1f4;color:#475569}.rank-pos.p3{background:#faeee6;color:#9a4a1a}
+.rank-info{flex:1;min-width:0}
+.rank-info h4{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-info p{font-size:11px;color:var(--t2);margin-top:2px}
+.rank-xp{font-size:13px;font-weight:700;color:var(--g700);white-space:nowrap}
+
+.guide-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.guide-tab{background:var(--surf);border:1.5px solid var(--bd);border-radius:12px;padding:10px 11px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;transition:.15s;text-align:left}
+.guide-tab.active{border-color:var(--g700);background:var(--g50);color:var(--g900)}
+.guide-box{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:15px}
+.guide-sec{margin-top:11px;padding-top:11px;border-top:1px solid var(--bd)}
+.guide-sec:first-child{margin-top:0;padding-top:0;border-top:none}
+.guide-sec h5{font-size:12px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.guide-sec ul{padding-left:16px;font-size:12px;color:var(--t2);line-height:1.55}
+.step-card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r-md);padding:14px;margin-bottom:9px;display:flex;gap:11px;align-items:flex-start}
+.step-num{width:28px;height:28px;border-radius:9px;background:var(--g100);color:var(--g900);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-card h4{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.step-card p{font-size:11.5px;color:var(--t2);line-height:1.45}
+
+/* Resident Bottom Nav */
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(9px + env(safe-area-inset-bottom));z-index:50}
+.nav-item{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:var(--t3);font-size:10px;font-weight:500;cursor:pointer}
+.nav-icon-wrap{width:36px;height:26px;border-radius:var(--r-p);display:flex;align-items:center;justify-content:center;transition:background-color .16s}
+.nav-item.active{color:var(--g700);font-weight:700}
+.nav-item.active .nav-icon-wrap{background:var(--g100)}
+
+/* Admin Interface */
+#admin-shell{position:absolute;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}
+.admin-topbar{background:var(--g950);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.admin-topbar h1{font-size:15.5px;font-weight:700}
+.admin-topbar p{font-size:11px;color:rgba(255,255,255,.78)}
+.admin-nav{background:var(--surf);border-bottom:1px solid var(--bd);display:flex;gap:6px;padding:8px 12px;overflow-x:auto;flex-shrink:0}
+.admin-nav-btn{background:var(--bg);border:1px solid var(--bd);color:var(--t2);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.admin-nav-btn.active{background:var(--g700);border-color:var(--g700);color:#fff}
+.admin-content{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.admin-view{display:none}.admin-view.active{display:block;animation:tabFade .2s ease}
+.admin-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:14px}
+.admin-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.admin-filter-grid input,.admin-filter-grid select{height:38px;padding:0 10px;border:1.5px solid var(--bd-s);border-radius:10px;font-size:12.5px;background:var(--surf);color:var(--t1);outline:none}
+.check-list{display:flex;flex-direction:column;gap:7px;max-height:200px;overflow-y:auto;padding:4px 0}
+.check-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:12px;cursor:pointer}
+.check-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--g700)}
+.stepper-row{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.step-chip{font-size:10px;padding:4px 8px;border-radius:8px;background:var(--bg);color:var(--t3);border:1px solid var(--bd);font-weight:600}
+.step-chip.done{background:var(--g100);color:var(--g700);border-color:var(--g200)}
+.step-chip.curr{background:var(--g700);color:#fff;border-color:var(--g700)}
+.dist-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.dist-table th,.dist-table td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left}
+.dist-table th{font-size:10.5px;color:var(--t2);font-weight:600}
+.dist-table input{width:70px;height:34px;padding:0 7px;border:1.5px solid var(--bd-s);border-radius:8px;font-size:12.5px}
+.balance-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.balance-item{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:11px;text-align:center}
+.balance-item.ok{background:var(--g50);border-color:var(--g500);color:var(--g900)}
+.balance-item.bad{background:var(--red-b);border-color:#fca5a5;color:var(--red-t)}
+.audit-item{font-size:11.5px;padding:8px 0;border-bottom:1px solid var(--bd);color:var(--t2);line-height:1.4}
+.audit-item:last-child{border-bottom:none}
+
+/* Modals & Sheets */
+.modal-overlay{position:absolute;inset:0;background:rgba(13,30,20,.5);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:center;padding:18px;z-index:260;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.modal-overlay.sheet{align-items:flex-end;padding:0}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal-box{background:var(--surf);width:100%;max-width:410px;max-height:90%;overflow-y:auto;border-radius:22px;padding:20px 18px;box-shadow:var(--sh-md);transform:scale(.95);transition:transform .22s ease}
+.modal-overlay.active .modal-box{transform:scale(1)}
+.modal-overlay.sheet .modal-box{max-width:100%;border-radius:24px 24px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(100%)}
+.modal-overlay.sheet.active .modal-box{transform:translateY(0)}
+.sheet-handle{width:38px;height:4px;border-radius:var(--r-p);background:var(--bd-s);margin:0 auto 12px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.modal-head h3{font-size:16.5px;font-weight:700}
+.receipt-grid{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin:13px 0;display:flex;flex-direction:column;gap:7px}
+.receipt-row{display:flex;justify-content:space-between;font-size:12px;gap:10px}
+.receipt-row span{color:var(--t2)}
+.receipt-row strong{text-align:right}
+.link-box{background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:9px 11px;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--g900);word-break:break-all;margin:10px 0 14px}
+
+/* Print / PDF Report */
+#print-report-sheet{display:none}
+.pdf-preview-box{border:1px solid var(--bd);border-radius:14px;padding:16px;background:#fff;margin:12px 0;font-size:12px}
+.pdf-header{border-bottom:2px solid var(--g700);padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pdf-header h2{color:var(--g900);font-size:17px}
+.pdf-kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.pdf-kpi{background:var(--g50);border:1px solid var(--g200);border-radius:10px;padding:9px}
+.pdf-kpi span{display:block;font-size:10px;color:var(--t2)}
+.pdf-kpi strong{font-size:15px;color:var(--g950)}
+.pdf-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11.5px}
+.pdf-table th,.pdf-table td{padding:6px 8px;border:1px solid var(--bd);text-align:left}
+.pdf-table th{background:var(--g100);color:var(--g950);font-weight:600}
+@media print{
+  body{background:#fff!important;padding:0!important;display:block!important}
+  .app-shell{display:none!important}
+  #print-report-sheet{display:block!important;padding:24px;color:#15211a;background:#fff}
+  #print-report-sheet .pdf-kpi-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="app-shell">
+
+  <!-- TOAST DE CONQUISTA -->
+  <div id="achievement-toast" class="toast-banner" role="status" aria-live="polite">
+    <div class="toast-icon">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    </div>
+    <div>
+      <h4 id="toast-title">Conquista desbloqueada!</h4>
+      <p id="toast-desc"></p>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="auth-screen" aria-label="Acesso à conta">
+    <div class="auth-header">
+      <div class="brand-mark">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <h1>Arca Verde</h1>
+      <p>Reciclagem coletiva inteligente para condomínios e residências</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <h2>Acesso do Morador</h2>
+        <span class="pill pill-green">Demonstrativo</span>
+      </div>
+
+      <div id="login-error" class="alert-box error" role="alert"></div>
+
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label for="login-user">Usuário</label>
+          <input type="text" id="login-user" placeholder="Digite seu nome de usuário" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-pass">Senha</label>
+          <input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Entrar como morador</button>
+      </form>
+
+      <div class="auth-divider">acessos rápidos de demonstração</div>
+
+      <button type="button" class="btn btn-soft btn-gap" id="btn-demo-resident">
+        Entrar como Henrique (Bella Vista, 302)
+      </button>
+      <button type="button" class="btn btn-admin btn-gap" id="btn-demo-admin">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Acessar Painel do Síndico / Administrador
+      </button>
+      <button type="button" class="btn btn-outline btn-gap" id="btn-open-register">
+        Criar nova conta de morador
+      </button>
+
+      <p class="demo-note">
+        Protótipo demonstrativo local (HTML, CSS, JS e localStorage). Não possui autenticação de produção nem compartilhamento em rede entre dispositivos.
+      </p>
+    </div>
+  </section>
+
+  <!-- CADASTRO -->
+  <section id="screen-register" class="auth-screen hidden" aria-label="Cadastro de morador">
+    <div class="auth-header">
+      <div class="brand-mark">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      </div>
+      <h1>Novo Cadastro</h1>
+      <p>Vincule sua unidade a um condomínio ou residência</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <h2>Criar conta</h2>
+        <span class="pill pill-green">Salvo localmente</span>
+      </div>
+      <div id="reg-error" class="alert-box error" role="alert"></div>
+
+      <form id="form-register" novalidate>
+        <div class="field">
+          <label for="reg-user">Nome de usuário</label>
+          <input type="text" id="reg-user" placeholder="Ex: Maria" required>
+        </div>
+        <div class="grid-reg">
+          <div class="field">
+            <label for="reg-regiao">Região</label>
+            <input type="text" id="reg-regiao" value="SPO" maxlength="3" style="text-transform:uppercase" required>
+          </div>
+          <div class="field">
+            <label for="reg-condo">Condomínio ou casa</label>
+            <input type="text" id="reg-condo" placeholder="Ex: Condomínio Bella Vista" list="condo-suggestions" required>
+            <datalist id="condo-suggestions"></datalist>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-unidade">Unidade / ID</label>
+          <input type="text" id="reg-unidade" placeholder="Ex: 104" required>
+        </div>
+        <div class="code-preview">
+          <span>Código (R/N/ID)</span>
+          <strong id="reg-code-preview">SPO/Local/ID</strong>
+        </div>
+        <div class="field">
+          <label for="reg-pass">Senha (mín. 4 caracteres)</label>
+          <input type="password" id="reg-pass" placeholder="Crie uma senha" minlength="4" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Finalizar cadastro</button>
+        <button type="button" class="btn btn-outline btn-gap" id="btn-back-login">Voltar para o login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- BOAS-VINDAS -->
+  <div id="screen-welcome" aria-live="polite">
+    <div class="welcome-emblem">
+      <svg class="icon" style="width:34px;height:34px" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </div>
+    <div class="welcome-title" id="welcome-title">Bem-vindo!</div>
+    <div class="welcome-sub" id="welcome-sub"></div>
+  </div>
+
+  <!-- ================= ÁREA DO MORADOR ================= -->
+  <div id="resident-area" class="hidden" style="position:relative;flex:1;overflow:hidden">
+
+    <!-- ABA 1: INÍCIO -->
+    <main id="tab-home" class="tab-screen active">
+      <header class="top-bar">
+        <div class="top-brand">
+          <div class="brand-mini">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          </div>
+          <div style="min-width:0">
+            <h1>Arca Verde</h1>
+            <p id="header-greeting">Olá</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-open-phone" title="Abrir no celular" aria-label="Abrir no celular">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-logout" title="Sair" aria-label="Sair">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="pad">
+        <section class="hero-card" aria-label="Identificação e XP">
+          <div class="hero-top">
+            <div class="hero-id">
+              <div class="hero-avatar">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
+              </div>
+              <div style="min-width:0">
+                <h2 id="home-condo-name">—</h2>
+                <span class="hero-code" id="home-condo-code">—</span>
+              </div>
+            </div>
+            <span class="level-pill" id="home-level-pill">Nível 1</span>
+          </div>
+          <div class="xp-row">
+            <span>XP confirmado (comunidade)</span>
+            <strong id="home-xp-text">0 / 300 XP</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="home-xp-bar" style="width:0%"></div></div>
+        </section>
+
+        <section class="kpi-strip" aria-label="Resumo confirmado">
+          <div class="kpi-mini"><strong id="home-stat-valid">0</strong><span>Validados</span></div>
+          <div class="kpi-mini"><strong id="home-stat-kg">0,0 kg</strong><span>Seu peso conf.</span></div>
+          <div class="kpi-mini"><strong id="home-stat-pending">0</strong><span>Em andamento</span></div>
+        </section>
+
+        <section class="cta-card" aria-label="Registrar descarte">
+          <div class="cta-head">
+            <div class="cta-icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </div>
+            <div>
+              <h3>Registrar descarte</h3>
+              <p>Digite o código exibido na lixeira coletiva do condomínio. O descarte ficará pendente até a pesagem no centro e validação.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-open-register-code">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Informar código da lixeira
+          </button>
+        </section>
+
+        <!-- Último descarte + botão para Histórico Completo -->
+        <section class="recent-wrap" aria-label="Último descarte">
+          <div class="recent-top">
+            <div class="recent-left">
+              <div class="recent-dot" id="recent-icon-box">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div style="min-width:0">
+                <h4 id="recent-title">Nenhum descarte registrado</h4>
+                <p id="recent-meta">Seus registros aparecerão aqui</p>
+              </div>
+            </div>
+            <span class="pill pill-gray" id="recent-status-pill">—</span>
+          </div>
+          <div class="recent-footer">
+            <span style="font-size:11px;color:var(--t3)" id="recent-detail">Acompanhe cada etapa até a liberação dos pontos</span>
+            <button type="button" class="link-btn" id="btn-open-history">
+              Ver histórico completo
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TELA SECUNDÁRIA: HISTÓRICO COMPLETO -->
+    <section id="screen-history" class="sub-screen" aria-label="Histórico completo de reciclagem">
+      <div class="top-bar" style="background:var(--surf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10">
+        <div class="top-brand">
+          <button type="button" class="icon-btn" id="btn-close-history" aria-label="Voltar">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>
+            <h1>Histórico de Reciclagem</h1>
+            <p id="history-subtitle">Suas movimentações registradas</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pad" style="padding-top:14px">
+        <div class="filter-bar">
+          <select id="hist-filter-period" aria-label="Filtrar por período">
+            <option value="all">Todo período</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="month">Mês atual</option>
+          </select>
+          <select id="hist-filter-material" aria-label="Filtrar por material">
+            <option value="all">Todos materiais</option>
+            <option value="papelPlastico">Papel e Plástico</option>
+            <option value="metal">Metais e Alumínio</option>
+            <option value="vidro">Vidros</option>
+            <option value="pendente">Não identificado</option>
+          </select>
+          <select id="hist-filter-status" aria-label="Filtrar por situação">
+            <option value="all">Todas situações</option>
+            <option value="aguardando_coleta">Aguardando coleta</option>
+            <option value="em_transporte">Em transporte</option>
+            <option value="aguardando_pesagem">Aguardando pesagem</option>
+            <option value="pesagem_realizada">Pesagem realizada</option>
+            <option value="validado">Validado e liberado</option>
+          </select>
+        </div>
+
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PAINEL (DASHBOARD) -->
+    <section id="tab-dashboard" class="tab-screen" aria-label="Painel de impacto">
+      <div class="page-banner">
+        <div class="banner-row">
+          <h2>Painel de Impacto</h2>
+          <span class="pill pill-dark">Dados simulados</span>
+        </div>
+        <p>Somente descartes validados após pesagem no centro de reciclagem entram nos indicadores confirmados.</p>
+        <button type="button" class="btn btn-soft btn-sm" id="btn-open-pdf-resident" style="margin-top:12px">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Relatório mensal em PDF
+        </button>
+      </div>
+
+      <div class="pad">
+        <div class="sec-head" style="margin-top:0">
+          <h3>Meu impacto individual</h3>
+          <span id="dash-my-note">Rateios confirmados</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div class="metric-card">
+            <div class="m-icon green"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.78 1.78 0 0 0 0-1.78l-1.95-3.4"/><path d="m14 16-3 3 3 3"/></svg></div>
+            <div class="m-val" id="dash-my-kg">0,0 kg</div>
+            <div class="m-lbl">Reciclado individual</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-icon blue"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div>
+            <div class="m-val" id="dash-my-co2">0,0 kg</div>
+            <div class="m-lbl">CO₂ evitado (estimado)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head" style="margin:0 0 10px">
+            <h3 style="font-size:13.5px">Evolução mensal do condomínio (kg)</h3>
+            <span id="dash-condo-label">—</span>
+          </div>
+          <div class="bar-chart" id="dash-evolution-chart"></div>
+          <div class="mat-list" id="dash-material-list"></div>
+        </div>
+
+        <div class="sec-head">
+          <h3>Impacto da comunidade</h3>
+          <span>Rede Arca Verde</span>
+        </div>
+        <div class="card">
+          <div class="comm-hero">
+            <div>
+              <h4 style="font-size:13.5px">Total reciclado confirmado</h4>
+              <p style="font-size:11px;color:var(--t2)" id="dash-comm-sub">Condomínios e residências ativas</p>
+            </div>
+            <div class="comm-total" id="dash-comm-kg">0,0 kg</div>
+          </div>
+          <div class="grid-3">
+            <div class="comm-stat">
+              <div class="m-icon green"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22v-7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-1.5-4.5-5-8-3.5 3.5-5 6-5 8a5 5 0 0 0 5 5Z"/></svg></div>
+              <strong id="dash-comm-trees">0</strong><span>Árvores poupadas</span>
+            </div>
+            <div class="comm-stat">
+              <div class="m-icon blue"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+              <strong id="dash-comm-water">0 L</strong><span>Água preservada</span>
+            </div>
+            <div class="comm-stat">
+              <div class="m-icon amber"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              <strong id="dash-comm-landfill">0 m³</strong><span>Desviado de aterros</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: PRÊMIOS, DESAFIOS E CONQUISTAS -->
+    <section id="tab-recompenses" class="tab-screen" aria-label="Prêmios, desafios e conquistas">
+      <div class="page-head-simple">
+        <h2>Prêmios & Conquistas</h2>
+        <p>Apenas descartes pesados no centro e validados liberam recompensas, desafios e conquistas.</p>
+      </div>
+      <div class="pad">
+        <div class="challenge-card" id="monthly-challenge-box"></div>
+
+        <div class="sec-head" style="margin-top:6px">
+          <h3>Recompensas coletivas</h3>
+          <span id="rewards-condo-xp">0 XP</span>
+        </div>
+        <div id="rewards-container"></div>
+
+        <div class="sec-head">
+          <h3>Conquistas individuais</h3>
+          <span id="ach-count-label">0 / 5</span>
+        </div>
+        <div id="achievements-container"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RANKING -->
+    <section id="tab-community" class="tab-screen" aria-label="Ranking coletivo">
+      <div class="page-head-simple">
+        <h2>Ranking Coletivo</h2>
+        <p>Classificação baseada exclusivamente em XP confirmado de condomínios e residências.</p>
+      </div>
+      <div class="pad" id="ranking-container"></div>
+    </section>
+
+    <!-- ABA 5: COMO FUNCIONA & GUIA DE RECICLAGEM -->
+    <section id="tab-profile" class="tab-screen" aria-label="Como funciona e guia de reciclagem">
+      <div class="page-banner">
+        <div class="banner-row">
+          <h2>Como Funciona & Guia</h2>
+          <span class="pill pill-dark">Logística real</span>
+        </div>
+        <p>Entenda as 5 etapas da coleta inteligente e saiba como preparar cada material reciclável.</p>
+      </div>
+
+      <div class="pad">
+        <div class="sec-head" style="margin-top:0">
+          <h3>Guia de Reciclagem</h3>
+          <span>Toque na categoria</span>
+        </div>
+        <div class="guide-tabs" id="guide-tabs"></div>
+        <div class="guide-box" id="guide-content"></div>
+
+        <div class="sec-head">
+          <h3>Etapas do Programa Arca Verde</h3>
+          <span>5 fases</span>
+        </div>
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div><h4>Descarte no condomínio</h4><p>Cada condomínio cadastrado possui uma única lixeira coletiva inteligente. Ao realizar o descarte, a tela ou totem exibe um código único.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div><h4>Registro no aplicativo</h4><p>O morador informa manualmente o código no app. O descarte é criado como <strong>Aguardando coleta</strong>, sem confirmar peso, material ou liberar pontos ainda.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div><h4>Armazenamento e transporte</h4><p>Os recicláveis ficam armazenados na lixeira coletiva até serem recolhidos e transportados a um centro de reciclagem ou ecoponto parceiro.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div><h4>Pesagem e identificação no centro</h4><p>No centro de reciclagem, uma máquina pesa e identifica os volumes de papel/plástico, metais e vidro da coleta daquela comunidade.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div><h4>Validação e liberação de pontos</h4><p>O administrador confere a pesagem, realiza o rateio individual (quando disponível) ou aplica pontuação fixa de participação coletiva, liberando os pontos e atualizando indicadores e conquistas.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO INFERIOR (5 ABAS) -->
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span class="nav-icon-wrap"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        <span>Início</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="dashboard">
+        <span class="nav-icon-wrap"><svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span>Painel</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="recompenses">
+        <span class="nav-icon-wrap"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>
+        <span>Prêmios</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="community">
+        <span class="nav-icon-wrap"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+        <span>Ranking</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="profile">
+        <span class="nav-icon-wrap"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+        <span>Como funciona</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= PAINEL DO SÍNDICO / ADMINISTRADOR ================= -->
+  <div id="admin-shell" class="hidden" aria-label="Painel administrativo">
+    <header class="admin-topbar">
+      <div>
+        <h1>Arca Verde • Gestão Administrativa</h1>
+        <p>Ambiente demonstrativo local — Controle de coletas, pesagens e validações</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn btn-soft btn-sm" id="btn-open-pdf-admin">Relatório PDF</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-admin-logout">Sair</button>
+      </div>
+    </header>
+
+    <nav class="admin-nav" aria-label="Navegação administrativa">
+      <button type="button" class="admin-nav-btn active" data-admin-tab="overview">Dashboard</button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="condos">Condomínios</button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="discards">Descartes</button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="collections">Coletas</button>
+      <button type="button" class="admin-nav-btn" data-admin-tab="weighing">Pesagem & Validação</button>
+    </nav>
+
+    <main class="admin-content">
+      <!-- ADMIN 1: DASHBOARD -->
+      <section id="admin-tab-overview" class="admin-view active">
+        <div class="alert-box info visible">
+          Painel administrativo demonstrativo operando com armazenamento local do navegador. Estruturado para futura migração para backend centralizado (Node.js + MySQL).
+        </div>
+        <div class="admin-kpi-grid" id="admin-kpis"></div>
+
+        <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))">
+          <div class="card">
+            <div class="sec-head" style="margin:0 0 10px"><h3>Distribuição confirmada por material</h3><span>kg</span></div>
+            <div id="admin-mat-dist"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="margin:0 0 10px"><h3>Critérios de pontuação (configurável)</h3><span class="pill pill-green">Transparente</span></div>
+            <form id="form-scoring-config">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfg-xp-kg">XP por kg (rateio individual)</label>
+                  <input type="number" id="cfg-xp-kg" min="1" max="100" step="1" required>
+                </div>
+                <div class="field">
+                  <label for="cfg-xp-fixed">XP fixo (sem rateio indiv.)</label>
+                  <input type="number" id="cfg-xp-fixed" min="1" max="500" step="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Salvar regras de pontuação</button>
+              <span id="cfg-saved-msg" style="font-size:11.5px;color:var(--g700);margin-left:8px;font-weight:600"></span>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="sec-head" style="margin:0 0 8px"><h3>Histórico de auditoria e validações</h3><span>Últimos registros</span></div>
+          <div id="admin-audit-list"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN 2: CONDOMÍNIOS -->
+      <section id="admin-tab-condos" class="admin-view">
+        <div class="sec-head" style="margin-top:0">
+          <h3>Condomínios e residências cadastradas</h3>
+          <span id="admin-condos-count">0 locais</span>
+        </div>
+        <div id="admin-condos-list"></div>
+      </section>
+
+      <!-- ADMIN 3: GESTÃO DE DESCARTES -->
+      <section id="admin-tab-discards" class="admin-view">
+        <div class="sec-head" style="margin-top:0">
+          <h3>Consulta de descartes registrados</h3>
+          <span id="admin-discards-count">0 registros</span>
+        </div>
+        <div class="admin-filter-grid">
+          <select id="adm-f-condo"><option value="all">Todos os condomínios</option></select>
+          <input type="text" id="adm-f-user" placeholder="Filtrar participante...">
+          <input type="date" id="adm-f-date" aria-label="Filtrar por data">
+          <input type="text" id="adm-f-code" placeholder="Buscar código...">
+          <select id="adm-f-status">
+            <option value="all">Todas situações</option>
+            <option value="aguardando_coleta">Aguardando coleta</option>
+            <option value="em_transporte">Em transporte</option>
+            <option value="aguardando_pesagem">Aguardando pesagem</option>
+            <option value="pesagem_realizada">Pesagem realizada</option>
+            <option value="validado">Validado e liberado</option>
+          </select>
+        </div>
+        <div id="admin-discards-list"></div>
+      </section>
+
+      <!-- ADMIN 4: GESTÃO DE COLETAS -->
+      <section id="admin-tab-collections" class="admin-view">
+        <div class="card" style="margin-bottom:14px">
+          <div class="sec-head" style="margin:0 0 10px">
+            <h3>Registrar nova coleta</h3>
+            <span class="pill pill-green">Associa códigos pendentes</span>
+          </div>
+          <div id="col-error" class="alert-box error"></div>
+          <div id="col-success" class="alert-box success"></div>
+          <form id="form-new-collection" novalidate>
+            <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+              <div class="field">
+                <label for="col-condo">Condomínio de origem</label>
+                <select id="col-condo" required></select>
+              </div>
+              <div class="field">
+                <label for="col-date">Data da retirada</label>
+                <input type="date" id="col-date" required>
+              </div>
+              <div class="field">
+                <label for="col-center">Centro de reciclagem / Ecoponto</label>
+                <input type="text" id="col-center" value="Ecoponto Central Zona Sul" required>
+              </div>
+            </div>
+            <div class="field">
+              <label>Códigos de descarte pendentes para associar a esta coleta</label>
+              <div id="col-pending-codes" class="check-list"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Criar coleta e associar códigos</button>
+          </form>
+        </div>
+
+        <div class="sec-head">
+          <h3>Coletas registradas (ativas e anteriores)</h3>
+          <span id="admin-collections-count">0 coletas</span>
+        </div>
+        <div id="admin-collections-list"></div>
+      </section>
+
+      <!-- ADMIN 5: PESAGEM NO ECOPONTO & VALIDAÇÃO -->
+      <section id="admin-tab-weighing" class="admin-view">
+        <div class="card">
+          <div class="sec-head" style="margin:0 0 10px">
+            <h3>Registro da pesagem no ecoponto e validação</h3>
+            <span class="pill pill-amber">Simulação da máquina</span>
+          </div>
+          <div id="weigh-adm-error" class="alert-box error"></div>
+          <div id="weigh-adm-success" class="alert-box success"></div>
+
+          <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+            <div class="field">
+              <label for="w-condo">Condomínio</label>
+              <select id="w-condo"></select>
+            </div>
+            <div class="field">
+              <label for="w-collection">Coleta (pendente de validação)</label>
+              <select id="w-collection"></select>
+            </div>
+          </div>
+
+          <div id="w-form-area" class="hidden">
+            <div class="grid-3">
+              <div class="field">
+                <label for="w-pp">Papel e Plástico (kg)</label>
+                <input type="number" id="w-pp" min="0" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label for="w-metal">Metais e Alumínio (kg)</label>
+                <input type="number" id="w-metal" min="0" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label for="w-vidro">Vidros (kg)</label>
+                <input type="number" id="w-vidro" min="0" step="0.1" value="0">
+              </div>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+              <div class="field">
+                <label for="w-date">Data da pesagem</label>
+                <input type="date" id="w-date">
+              </div>
+              <div class="field">
+                <label for="w-mode">Critério de distribuição aos participantes</label>
+                <select id="w-mode">
+                  <option value="individual">Distribuição individual confirmada (rateio exato)</option>
+                  <option value="coletivo">Somente peso coletivo + XP fixo por participação</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="w-notes">Observações da conferência</label>
+              <textarea id="w-notes" placeholder="Ex.: Materiais limpos, triagem aprovada no centro de reciclagem."></textarea>
+            </div>
+
+            <!-- Área de Rateio Individual -->
+            <div id="w-individual-box" style="margin-top:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:12.5px">Distribuição individual por código associado</strong>
+                <button type="button" class="btn btn-soft btn-sm" id="btn-auto-split">Dividir igualmente entre códigos</button>
+              </div>
+              <div class="balance-bar" id="w-balance-bar"></div>
+              <div style="overflow-x:auto">
+                <table class="dist-table">
+                  <thead>
+                    <tr><th>Código</th><th>Participante</th><th>Papel/Plást.</th><th>Metais</th><th>Vidro</th></tr>
+                  </thead>
+                  <tbody id="w-dist-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="w-collective-note" class="alert-box info hidden" style="margin-top:8px"></div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-save-weighing">Salvar pesagem (aguardar validação)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-validate-release">Confirmar conferência e liberar pontos</button>
+            </div>
+          </div>
+          <div id="w-empty-msg" class="demo-note hidden">Não há coletas pendentes de validação para este condomínio. Registre uma coleta na aba <strong>Coletas</strong> primeiro.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: REGISTRAR CÓDIGO DA LIXEIRA (MORADOR) -->
+  <div id="modal-code" class="modal-overlay sheet" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div>
+          <h3 id="code-modal-title">Registrar descarte</h3>
+          <span class="pill pill-amber" style="margin-top:4px">Ficará aguardando coleta</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-code" aria-label="Fechar">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="code-preview">
+        <span>Participante vinculado</span>
+        <strong id="modal-user-code">—</strong>
+      </div>
+      <div id="code-error" class="alert-box error"></div>
+      <form id="form-register-code" novalidate>
+        <div class="field">
+          <label for="inp-bin-code">Código único exibido na lixeira / totem</label>
+          <input type="text" id="inp-bin-code" class="code-input" placeholder="Ex: AV-P45-KMR" autocomplete="off" spellcheck="false" required>
+          <div class="field-hint">
+            Neste momento o sistema registra sua participação como <strong>Aguardando coleta</strong>. Material, peso e XP só serão confirmados após pesagem no centro de reciclagem e validação administrativa.
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Registrar participação</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE REGISTRO PENDENTE -->
+  <div id="modal-code-ok" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="text-align:center">
+      <div class="m-icon amber" style="width:52px;height:52px;border-radius:50%;margin:0 auto 12px">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <h3 style="font-size:17px">Participação registrada</h3>
+      <p style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.45">
+        O descarte foi salvo como <strong>Aguardando coleta</strong>. Os pontos serão liberados após o recolhimento, pesagem no centro e validação.
+      </p>
+      <div class="receipt-grid">
+        <div class="receipt-row"><span>Código</span><strong class="mono" id="ok-code"></strong></div>
+        <div class="receipt-row"><span>Participante</span><strong id="ok-user"></strong></div>
+        <div class="receipt-row"><span>Situação</span><strong>Aguardando coleta</strong></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-ok-code-close">Entendido</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RELATÓRIO MENSAL EM PDF -->
+  <div id="modal-pdf" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-box" style="max-width:560px">
+      <div class="modal-head">
+        <h3 id="pdf-modal-title">Relatório Ambiental Mensal</h3>
+        <button type="button" class="icon-btn" id="btn-close-pdf" aria-label="Fechar">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="pdf-condo">Condomínio / Residência</label>
+          <select id="pdf-condo"></select>
+        </div>
+        <div class="field">
+          <label for="pdf-month">Período (Mês/Ano)</label>
+          <input type="month" id="pdf-month">
+        </div>
+      </div>
+      <div id="pdf-preview-container" class="pdf-preview-box"></div>
+      <button type="button" class="btn btn-primary" id="btn-print-pdf">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Gerar relatório em PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: ABRIR NO CELULAR -->
+  <div id="modal-phone" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="text-align:center">
+      <div class="modal-head">
+        <h3>Abrir no celular</h3>
+        <button type="button" class="icon-btn" id="btn-close-phone" aria-label="Fechar">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p style="font-size:12px;color:var(--t2);text-align:left">Com o servidor local ativo na mesma rede Wi-Fi, acesse o endereço abaixo no celular:</p>
+      <img id="qr-phone" src="" alt="QR Code local" style="margin:12px auto 4px;display:block;width:155px;height:155px;border-radius:12px;border:1px solid var(--bd);padding:6px;background:#fff">
+      <div class="link-box" id="phone-url-text"></div>
+      <button type="button" class="btn btn-primary" id="btn-ok-phone">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOLHA EXCLUSIVA PARA IMPRESSÃO / PDF -->
+<div id="print-report-sheet" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== CONFIGURAÇÃO & CONSTANTES ==================== */
+const SERVER_IP = '192.168.0.109';
+const FRONTEND_URL = `http://${SERVER_IP}:8080/index.html`;
+const DB_KEY = 'arcaverde_platform_db_v3';
+const SESSION_KEY = 'arcaverde_platform_session_v3';
+const MONTHLY_CHALLENGE_GOAL_KG = 500;
+
+const CO2_FACTORS = { papelPlastico: 1.8, metal: 5.0, vidro: 0.6 };
+
+const DISCARD_STATUS = {
+  aguardando_coleta: { label: 'Aguardando coleta', pill: 'pill-amber' },
+  em_transporte: { label: 'Em transporte para o centro de reciclagem', short: 'Em transporte', pill: 'pill-blue' },
+  aguardando_pesagem: { label: 'Aguardando pesagem', pill: 'pill-purple' },
+  pesagem_realizada: { label: 'Pesagem realizada', pill: 'pill-blue' },
+  validado: { label: 'Validado e pontos liberados', short: 'Validado', pill: 'pill-green' }
+};
+
+const COLLECTION_STEPS = [
+  { key: 'aguardando_coleta', label: '1. Aguardando coleta', discardStatus: 'aguardando_coleta' },
+  { key: 'coletado', label: '2. Coletado no condomínio', discardStatus: 'em_transporte' },
+  { key: 'em_transporte', label: '3. Em transporte', discardStatus: 'em_transporte' },
+  { key: 'recebido_centro', label: '4. Recebido no centro de reciclagem', discardStatus: 'aguardando_pesagem' },
+  { key: 'aguardando_pesagem', label: '5. Aguardando pesagem', discardStatus: 'aguardando_pesagem' },
+  { key: 'pesagem_concluida', label: '6. Pesagem concluída', discardStatus: 'pesagem_realizada' },
+  { key: 'validado', label: '7. Validado e pontos liberados', discardStatus: 'validado' }
+];
+
+const REWARDS = [
+  { id: 'agua10', title: '10% de desconto na conta de água', metaXp: 300, type: 'agua' },
+  { id: 'luz5', title: '5% de desconto na energia elétrica', metaXp: 500, type: 'energia' },
+  { id: 'luz15', title: '15% de desconto na energia elétrica', metaXp: 1000, type: 'energia' }
+];
+
+const GUIDE_DATA = {
+  papel: {
+    name: 'Papel e papelão',
+    icon: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    accepted: ['Caixas de papelão desmontadas', 'Folhas de caderno, jornais e revistas', 'Envelopes e embalagens de papel limpas'],
+    rejected: ['Papel higiênico, lenços e guardanapos usados', 'Caixas de pizza engorduradas', 'Papel carbono, fotografias e etiquetas adesivas'],
+    prep: 'Dobre ou desmonte caixas para reduzir volume. Retire fitas adesivas grossas e restos de alimentos.',
+    care: 'Mantenha o papel sempre seco antes de depositar na lixeira coletiva do condomínio.'
+  },
+  plastico: {
+    name: 'Plásticos',
+    icon: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 2v4"/><rect x="7" y="6" width="10" height="16" rx="2"/></svg>',
+    accepted: ['Garrafas PET e tampas', 'Frascos de produtos de limpeza e higiene', 'Potes de alimentos, embalagens rígidas e sacolas limpas'],
+    rejected: ['Embalagens metalizadas com restos de comida', 'Cabos de panela, acrílicos e tomadas', 'Espumas, adesivos e fraldas descartáveis'],
+    prep: 'Esvazie completamente líquidos e resíduos. Passe uma água rápida se necessário e amasse garrafas PET.',
+    care: 'Recoloque as tampas nas garrafas amassadas para evitar que vazem ou ocupem espaço excessivo.'
+  },
+  metal: {
+    name: 'Metais e alumínio',
+    icon: '<svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/></svg>',
+    accepted: ['Latinhas de bebidas (alumínio)', 'Latas de alimentos em conserva (aço)', 'Tampas metálicas e papel-alumínio limpo'],
+    rejected: ['Pilhas, baterias e eletrônicos', 'Latas de tinta, verniz ou aerossóis tóxicos', 'Esponjas de aço enferrujadas ou clipes soltos'],
+    prep: 'Lave latas de alimentos para evitar odores e insetos. Amasse latas de alumínio com cuidado.',
+    care: 'Dobre bordas cortantes de latas abertas para dentro para proteger os coletores e triadores.'
+  },
+  vidro: {
+    name: 'Vidros',
+    icon: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M8 2h8"/><path d="M9 2v4l-3 5v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9l-3-5V2"/></svg>',
+    accepted: ['Garrafas de bebidas e azeite', 'Potes de conservas, geleias e molhos', 'Frascos de perfume e cosméticos vazios'],
+    rejected: ['Espelhos, lâmpadas e vidros temperados (pirex)', 'Cerâmicas, porcelanas e cristais', 'Vidros de janela ou para-brisas'],
+    prep: 'Esvazie totalmente o conteúdo, enxágue brevemente e retire tampas metálicas ou plásticas.',
+    care: 'Nunca jogue vidro quebrado solto: embale cacos em jornal grosso ou caixa de papelão bem fechada e identificada.'
+  }
+};
+
+/* ==================== UTILITÁRIOS ==================== */
+function esc(str){
+  return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function fmt(n, d=1){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtInt(n){ return Math.round(Number(n||0)).toLocaleString('pt-BR'); }
+function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function currentMonthKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+function fmtDateTime(iso){
+  const d = new Date(iso);
+  if(Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function fmtMonthLabel(ym){
+  const [y,m] = (ym||'').split('-').map(Number);
+  const names=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return (m>=1 && m<=12) ? `${names[m-1]}/${String(y).slice(-2)}` : ym;
+}
+function prevMonthKey(ym){
+  let [y,m] = ym.split('-').map(Number);
+  m -= 1; if(m < 1){ m = 12; y -= 1; }
+  return `${y}-${String(m).padStart(2,'0')}`;
+}
+function calcCo2(w){
+  if(!w) return 0;
+  return Number(((w.papelPlastico||0)*CO2_FACTORS.papelPlastico + (w.metal||0)*CO2_FACTORS.metal + (w.vidro||0)*CO2_FACTORS.vidro).toFixed(2));
+}
+function sumWeights(w){
+  if(!w) return 0;
+  return Number(((w.papelPlastico||0) + (w.metal||0) + (w.vidro||0)).toFixed(2));
+}
+function hashDemoSecret(u, s){
+  const str=`av_v3::${u.toLowerCase()}::${s}`; let h1=0x811c9dc5,h2=0x9e3779b9;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193);h2^=(c+i);h2=Math.imul(h2,0x85ebca6b);}
+  return (h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0');
+}
+function buildParticipantCode(reg, condoName, unit){
+  const r=(reg||'SPO').trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||'SPO';
+  const n=(condoName||'Local').replace(/^Condom[ií]nio\s+/i,'').replace(/[^a-zA-Z0-9À-ÿ]/g,'')||'Local';
+  const u=(unit||'01').trim().replace(/\s+/g,'')||'01';
+  return `${r}/${n}/${u}`;
+}
+
+/* ==================== CAMADA DE DADOS (REPOSITÓRIO LOCAL — PRONTO PARA NODE/MYSQL) ==================== */
+function createSeedDB(){
+  const nowMonth = currentMonthKey();
+  const prev1 = prevMonthKey(nowMonth);
+  const prev2 = prevMonthKey(prev1);
+  return {
+    config: { xpPerKg: 10, fixedParticipationXp: 25 },
+    condos: [
+      { id:'c_bella', name:'Condomínio Bella Vista', region:'SPO', code:'SPO/BellaVista', unitsLabel:'84 unidades' },
+      { id:'c_arvor', name:'Condomínio Arvoredo', region:'SPO', code:'SPO/Arvoredo', unitsLabel:'142 unidades' },
+      { id:'c_silva', name:'Residência Família Silva', region:'SPO', code:'SPO/CasaSilva', unitsLabel:'Casa identificada' },
+      { id:'c_europ', name:'Condomínio Jardim Europa', region:'SPO', code:'SPO/JardimEuropa', unitsLabel:'76 unidades' }
+    ],
+    users: [
+      { id:'u_henrique', usuario:'Henrique', condoId:'c_bella', unidade:'302', codigo:'SPO/BellaVista/302', isDemo:true, passHash:null, seenAchievements:['first_discard'] },
+      { id:'u_mariana', usuario:'Mariana', condoId:'c_bella', unidade:'105', codigo:'SPO/BellaVista/105', isDemo:false, passHash:hashDemoSecret('Mariana','1234'), seenAchievements:['first_discard'] },
+      { id:'u_carlos', usuario:'Carlos', condoId:'c_arvor', unidade:'901', codigo:'SPO/Arvoredo/901', isDemo:false, passHash:hashDemoSecret('Carlos','1234'), seenAchievements:['first_discard'] },
+      { id:'u_silva', usuario:'FamiliaSilva', condoId:'c_silva', unidade:'24', codigo:'SPO/CasaSilva/24', isDemo:false, passHash:hashDemoSecret('FamiliaSilva','1234'), seenAchievements:['first_discard'] }
+    ],
+    discards: [
+      // Mês atrasado (prev2) - Validado Bella Vista
+      { id:'d_101', code:'AV-P180-BVA', userId:'u_henrique', condoId:'c_bella', createdAt:`${prev2}-14T09:15:00`, status:'validado', collectionId:'COL-2026-001', distributionMode:'individual', weights:{papelPlastico:14,metal:4.5,vidro:5.5}, totalKg:24, co2:calcCo2({papelPlastico:14,metal:4.5,vidro:5.5}), xp:240, validatedAt:`${prev2}-18T16:00:00` },
+      // Mês anterior (prev1) - Validado Bella Vista (Henrique + Mariana)
+      { id:'d_102', code:'AV-M210-BVB', userId:'u_henrique', condoId:'c_bella', createdAt:`${prev1}-10T18:30:00`, status:'validado', collectionId:'COL-2026-002', distributionMode:'individual', weights:{papelPlastico:12,metal:4.0,vidro:4.0}, totalKg:20, co2:calcCo2({papelPlastico:12,metal:4.0,vidro:4.0}), xp:200, validatedAt:`${prev1}-14T15:20:00` },
+      { id:'d_103', code:'AV-P150-BVC', userId:'u_mariana', condoId:'c_bella', createdAt:`${prev1}-11T10:10:00`, status:'validado', collectionId:'COL-2026-002', distributionMode:'individual', weights:{papelPlastico:18,metal:3.0,vidro:5.0}, totalKg:26, co2:calcCo2({papelPlastico:18,metal:3.0,vidro:5.0}), xp:260, validatedAt:`${prev1}-14T15:20:00` },
+      // Mês atual - Validado Bella Vista
+      { id:'d_104', code:'AV-P125-BVD', userId:'u_henrique', condoId:'c_bella', createdAt:`${nowMonth}-06T08:40:00`, status:'validado', collectionId:'COL-2026-003', distributionMode:'individual', weights:{papelPlastico:9.5,metal:2.5,vidro:3.0}, totalKg:15, co2:calcCo2({papelPlastico:9.5,metal:2.5,vidro:3.0}), xp:150, validatedAt:`${nowMonth}-09T14:10:00` },
+      { id:'d_105', code:'AV-V090-BVE', userId:'u_mariana', condoId:'c_bella', createdAt:`${nowMonth}-07T19:05:00`, status:'validado', collectionId:'COL-2026-003', distributionMode:'individual', weights:{papelPlastico:11.0,metal:4.0,vidro:5.0}, totalKg:20, co2:calcCo2({papelPlastico:11.0,metal:4.0,vidro:5.0}), xp:200, validatedAt:`${nowMonth}-09T14:10:00` },
+      // Mês atual - Pendentes Bella Vista (para testar fluxo completo no painel admin!)
+      { id:'d_106', code:'AV-P055-KMR', userId:'u_henrique', condoId:'c_bella', createdAt:`${nowMonth}-24T17:20:00`, status:'aguardando_coleta', collectionId:null, distributionMode:null, weights:null, totalKg:null, co2:null, xp:0, validatedAt:null },
+      { id:'d_107', code:'AV-M040-LPQ', userId:'u_mariana', condoId:'c_bella', createdAt:`${nowMonth}-25T09:10:00`, status:'aguardando_coleta', collectionId:null, distributionMode:null, weights:null, totalKg:null, co2:null, xp:0, validatedAt:null },
+      // Outros condomínios validados (para Ranking e Comunidade coerentes)
+      { id:'d_201', code:'AV-P420-ARV', userId:'u_carlos', condoId:'c_arvor', createdAt:`${nowMonth}-05T11:00:00`, status:'validado', collectionId:'COL-2026-004', distributionMode:'individual', weights:{papelPlastico:52,metal:18,vidro:15}, totalKg:85, co2:calcCo2({papelPlastico:52,metal:18,vidro:15}), xp:850, validatedAt:`${nowMonth}-08T16:30:00` },
+      { id:'d_301', code:'AV-P180-SLV', userId:'u_silva', condoId:'c_silva', createdAt:`${nowMonth}-04T15:00:00`, status:'validado', collectionId:'COL-2026-005', distributionMode:'individual', weights:{papelPlastico:20,metal:6,vidro:5}, totalKg:31, co2:calcCo2({papelPlastico:20,metal:6,vidro:5}), xp:310, validatedAt:`${nowMonth}-07T14:00:00` }
+    ],
+    collections: [
+      { id:'COL-2026-001', condoId:'c_bella', pickupDate:`${prev2}-16`, center:'Ecoponto Central Zona Sul', status:'validado', discardIds:['d_101'], machineWeights:{papelPlastico:14,metal:4.5,vidro:5.5}, weighingDate:`${prev2}-18`, distributionMode:'individual', notes:'Triagem inicial aprovada.', validatedAt:`${prev2}-18T16:00:00`, xpReleased:true },
+      { id:'COL-2026-002', condoId:'c_bella', pickupDate:`${prev1}-12`, center:'Ecoponto Central Zona Sul', status:'validado', discardIds:['d_102','d_103'], machineWeights:{papelPlastico:30,metal:7.0,vidro:9.0}, weighingDate:`${prev1}-14`, distributionMode:'individual', notes:'Coleta mensal conferida.', validatedAt:`${prev1}-14T15:20:00`, xpReleased:true },
+      { id:'COL-2026-003', condoId:'c_bella', pickupDate:`${nowMonth}-08`, center:'Ecoponto Central Zona Sul', status:'validado', discardIds:['d_104','d_105'], machineWeights:{papelPlastico:20.5,metal:6.5,vidro:8.0}, weighingDate:`${nowMonth}-09`, distributionMode:'individual', notes:'Primeira coleta do mês validada.', validatedAt:`${nowMonth}-09T14:10:00`, xpReleased:true },
+      { id:'COL-2026-004', condoId:'c_arvor', pickupDate:`${nowMonth}-06`, center:'Ecoponto Vila Mariana', status:'validado', discardIds:['d_201'], machineWeights:{papelPlastico:52,metal:18,vidro:15}, weighingDate:`${nowMonth}-08`, distributionMode:'individual', notes:'Coleta validada.', validatedAt:`${nowMonth}-08T16:30:00`, xpReleased:true },
+      { id:'COL-2026-005', condoId:'c_silva', pickupDate:`${nowMonth}-05`, center:'Ecoponto Vila Mariana', status:'validado', discardIds:['d_301'], machineWeights:{papelPlastico:20,metal:6,vidro:5}, weighingDate:`${nowMonth}-07`, distributionMode:'individual', notes:'Coleta residencial validada.', validatedAt:`${nowMonth}-07T14:00:00`, xpReleased:true }
+    ],
+    auditLog: [
+      { at:`${nowMonth}-09T14:10:00`, actor:'Administrador', text:'Coleta COL-2026-003 (Condomínio Bella Vista) validada: 35,0 kg confirmados e 350 XP liberados.' },
+      { at:`${nowMonth}-08T16:30:00`, actor:'Administrador', text:'Coleta COL-2026-004 (Condomínio Arvoredo) validada: 85,0 kg confirmados e 850 XP liberados.' }
+    ]
+  };
+}
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw){ const parsed = JSON.parse(raw); if(parsed && parsed.condos && parsed.users) return parsed; }
+  }catch(_){}
+  const seed = createSeedDB();
+  saveDB(seed);
+  return seed;
+}
+function saveDB(data){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(data)); }catch(_){}
+}
+function logAudit(actor, text){
+  db.auditLog.unshift({ at: new Date().toISOString(), actor, text });
+  if(db.auditLog.length > 40) db.auditLog.length = 40;
+}
+
+let db = loadDB();
+let session = null; // { role: 'resident'|'admin', userId?: string }
+let activeGuideCat = 'papel';
+
+/* ==================== SERVIÇOS DE MÉTRICAS (SEMPRE BASEADOS EM CONFIRMADOS) ==================== */
+function getCondo(condoId){ return db.condos.find(c => c.id === condoId); }
+function getUser(userId){ return db.users.find(u => u.id === userId); }
+
+function getCondoMetrics(condoId, monthFilter=null){
+  const cols = db.collections.filter(c => c.condoId === condoId && c.status === 'validado' && (!monthFilter || (c.weighingDate||'').startsWith(monthFilter)));
+  const w = { papelPlastico:0, metal:0, vidro:0 };
+  cols.forEach(c => {
+    w.papelPlastico += (c.machineWeights?.papelPlastico || 0);
+    w.metal += (c.machineWeights?.metal || 0);
+    w.vidro += (c.machineWeights?.vidro || 0);
+  });
+  const totalKg = sumWeights(w);
+  const co2 = calcCo2(w);
+  const discards = db.discards.filter(d => d.condoId === condoId && (!monthFilter || (d.createdAt||'').startsWith(monthFilter)));
+  const validatedDiscards = db.discards.filter(d => d.condoId === condoId && d.status === 'validado' && (!monthFilter || (d.validatedAt||d.createdAt||'').startsWith(monthFilter)));
+  const xp = validatedDiscards.reduce((acc,d) => acc + (d.xp||0), 0);
+  return { weights: w, totalKg, co2, xp, registeredCount: discards.length, validatedCount: validatedDiscards.length, collectionsCount: cols.length };
+}
+
+function getUserMetrics(userId){
+  const list = db.discards.filter(d => d.userId === userId);
+  const validated = list.filter(d => d.status === 'validado');
+  const pending = list.filter(d => d.status !== 'validado');
+  const w = { papelPlastico:0, metal:0, vidro:0 };
+  let individualKg = 0, individualCo2 = 0, xp = 0, collectiveParticipations = 0;
+  validated.forEach(d => {
+    xp += (d.xp || 0);
+    if(d.collectionId) collectiveParticipations += 1;
+    if(d.distributionMode === 'individual' && d.weights){
+      w.papelPlastico += (d.weights.papelPlastico||0);
+      w.metal += (d.weights.metal||0);
+      w.vidro += (d.weights.vidro||0);
+      individualKg += (d.totalKg || sumWeights(d.weights));
+      individualCo2 += (d.co2 || calcCo2(d.weights));
+    }
+  });
+  return {
+    totalRegistered: list.length,
+    validatedCount: validated.length,
+    pendingCount: pending.length,
+    individualKg: Number(individualKg.toFixed(2)),
+    individualCo2: Number(individualCo2.toFixed(2)),
+    weights: w,
+    xp,
+    collectiveParticipations
+  };
+}
+
+function getNetworkMetrics(){
+  const cols = db.collections.filter(c => c.status === 'validado');
+  const w = { papelPlastico:0, metal:0, vidro:0 };
+  cols.forEach(c => {
+    w.papelPlastico += (c.machineWeights?.papelPlastico||0);
+    w.metal += (c.machineWeights?.metal||0);
+    w.vidro += (c.machineWeights?.vidro||0);
+  });
+  const totalKg = sumWeights(w);
+  return {
+    weights: w,
+    totalKg,
+    trees: Math.round(totalKg * 0.012),
+    waterLiters: Math.round(totalKg * 20),
+    landfillM3: Number((totalKg * 0.0032).toFixed(1))
+  };
+}
+
+function getLast6MonthsSeries(condoId){
+  const months = [];
+  let mk = currentMonthKey();
+  for(let i=0;i<6;i++){ months.unshift(mk); mk = prevMonthKey(mk); }
+  return months.map(m => ({ month: m, label: fmtMonthLabel(m), kg: getCondoMetrics(condoId, m).totalKg }));
+}
+
+function evaluateAchievements(user){
+  const m = getUserMetrics(user.id);
+  const condoMonthKg = getCondoMetrics(user.condoId, currentMonthKey()).totalKg;
+  const list = [
+    { id:'first_discard', name:'Primeiro Descarte', desc:'Realizar o primeiro descarte validado pelo sistema.', target:1, current:Math.min(1, m.validatedCount), unit:'descarte', icon:'star' },
+    { id:'green_guardian', name:'Guardião Verde', desc:'Atingir 50 kg de reciclagem individual validada.', target:50, current:m.individualKg, unit:'kg', icon:'shield' },
+    { id:'recycle_master', name:'Mestre da Reciclagem', desc:'Atingir 100 kg de reciclagem individual validada.', target:100, current:m.individualKg, unit:'kg', icon:'crown' },
+    { id:'metal_hero', name:'Metal Responsável', desc:'Reciclar 10 kg confirmados de metais e alumínio.', target:10, current:m.weights.metal, unit:'kg', icon:'bolt' },
+    { id:'united_community', name:'Comunidade Unida', desc:'Participar de uma coleta validada somada à meta coletiva do condomínio.', target:1, current:(m.collectiveParticipations > 0 && condoMonthKg > 0) ? 1 : 0, unit:'meta', icon:'users' }
+  ];
+  return list.map(a => ({ ...a, unlocked: a.current >= a.target, pct: Math.min(100, (a.current / a.target) * 100) }));
+}
+
+function checkNewAchievementsToast(user){
+  const achs = evaluateAchievements(user);
+  user.seenAchievements = user.seenAchievements || [];
+  const newly = achs.filter(a => a.unlocked && !user.seenAchievements.includes(a.id));
+  if(newly.length > 0){
+    newly.forEach(a => user.seenAchievements.push(a.id));
+    saveDB(db);
+    const toast = document.getElementById('achievement-toast');
+    document.getElementById('toast-title').textContent = `Conquista desbloqueada: ${newly[0].name}`;
+    document.getElementById('toast-desc').textContent = newly[0].desc;
+    toast.classList.add('active');
+    setTimeout(() => toast.classList.remove('active'), 3600);
+  }
+}
+
+/* ==================== RENDERIZAÇÃO — MORADOR ==================== */
+function renderResidentApp(){
+  if(!session || session.role !== 'resident') return;
+  const user = getUser(session.userId);
+  if(!user) return;
+  const condo = getCondo(user.condoId);
+  const uMet = getUserMetrics(user.id);
+  const cMet = getCondoMetrics(user.condoId);
+
+  // Home
+  document.getElementById('header-greeting').textContent = `Olá, ${user.usuario} • Unidade ${user.unidade}`;
+  document.getElementById('home-condo-name').textContent = condo ? condo.name : 'Condomínio';
+  document.getElementById('home-condo-code').textContent = user.codigo;
+
+  const nivel = Math.floor(cMet.xp / 250) + 1;
+  const nextMeta = REWARDS.find(r => cMet.xp < r.metaXp)?.metaXp || (Math.ceil((cMet.xp+1)/500)*500);
+  document.getElementById('home-level-pill').textContent = `Nível ${nivel}`;
+  document.getElementById('home-xp-text').textContent = `${fmtInt(cMet.xp)} / ${fmtInt(nextMeta)} XP`;
+  document.getElementById('home-xp-bar').style.width = `${Math.min(100,(cMet.xp/nextMeta)*100).toFixed(1)}%`;
+
+  document.getElementById('home-stat-valid').textContent = fmtInt(uMet.validatedCount);
+  document.getElementById('home-stat-kg').textContent = `${fmt(uMet.individualKg)} kg`;
+  document.getElementById('home-stat-pending').textContent = fmtInt(uMet.pendingCount);
+
+  // Último descarte do morador
+  const myDiscards = db.discards.filter(d => d.userId === user.id).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const last = myDiscards[0];
+  if(last){
+    const st = DISCARD_STATUS[last.status] || DISCARD_STATUS.aguardando_coleta;
+    document.getElementById('recent-title').textContent = `Código ${last.code}`;
+    document.getElementById('recent-meta').textContent = fmtDateTime(last.createdAt);
+    const pill = document.getElementById('recent-status-pill');
+    pill.className = `pill ${st.pill}`;
+    pill.textContent = st.short || st.label;
+    document.getElementById('recent-detail').textContent = last.status === 'validado'
+      ? (last.distributionMode === 'individual' ? `${fmt(last.totalKg)} kg confirmados • +${fmtInt(last.xp)} XP` : `Peso coletivo • +${fmtInt(last.xp)} XP`)
+      : 'Pontos serão liberados após pesagem e validação';
+  } else {
+    document.getElementById('recent-title').textContent = 'Nenhum descarte registrado';
+    document.getElementById('recent-meta').textContent = 'Registre o código da lixeira coletiva';
+    document.getElementById('recent-status-pill').className = 'pill pill-gray';
+    document.getElementById('recent-status-pill').textContent = 'Vazio';
+    document.getElementById('recent-detail').textContent = 'Acompanhe cada etapa no histórico';
+  }
+
+  renderResidentHistory();
+  renderResidentDashboard(user, condo, uMet, cMet);
+  renderResidentRewardsAndAchievements(user, condo, cMet);
+  renderResidentRanking(user);
+  renderGuide();
+  checkNewAchievementsToast(user);
+}
+
+function renderResidentHistory(){
+  if(!session || session.role !== 'resident') return;
+  const user = getUser(session.userId);
+  const pFilter = document.getElementById('hist-filter-period').value;
+  const mFilter = document.getElementById('hist-filter-material').value;
+  const sFilter = document.getElementById('hist-filter-status').value;
+
+  const now = new Date();
+  let items = db.discards.filter(d => d.userId === user.id).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+
+  items = items.filter(d => {
+    if(sFilter !== 'all' && d.status !== sFilter) return false;
+    if(pFilter === '7' || pFilter === '30'){
+      const diffDays = (now - new Date(d.createdAt)) / 86400000;
+      if(diffDays > Number(pFilter)) return false;
+    } else if(pFilter === 'month'){
+      if(!(d.createdAt||'').startsWith(currentMonthKey())) return false;
+    }
+    if(mFilter !== 'all'){
+      const hasMat = d.weights && (d.weights.papelPlastico>0 || d.weights.metal>0 || d.weights.vidro>0);
+      if(mFilter === 'pendente') return !hasMat;
+      if(!d.weights || !(d.weights[mFilter] > 0)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('history-subtitle').textContent = `${items.length} movimentação(ões) exibida(s)`;
+  const listEl = document.getElementById('history-list');
+  listEl.replaceChildren();
+
+  if(items.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'card';
+    empty.style.textAlign = 'center';
+    empty.style.color = 'var(--t2)';
+    empty.style.fontSize = '12.5px';
+    empty.textContent = 'Nenhum registro encontrado para os filtros selecionados.';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  items.forEach(d => {
+    const st = DISCARD_STATUS[d.status] || DISCARD_STATUS.aguardando_coleta;
+    const isVal = d.status === 'validado';
+    const hasInd = d.distributionMode === 'individual' && d.weights;
+    let matText = 'Aguardando identificação no centro';
+    if(hasInd){
+      const parts=[];
+      if(d.weights.papelPlastico>0) parts.push(`Papel/Plást. (${fmt(d.weights.papelPlastico)} kg)`);
+      if(d.weights.metal>0) parts.push(`Metais (${fmt(d.weights.metal)} kg)`);
+      if(d.weights.vidro>0) parts.push(`Vidro (${fmt(d.weights.vidro)} kg)`);
+      matText = parts.join(', ') || 'Identificado';
+    } else if(isVal && d.distributionMode === 'coletivo'){
+      matText = 'Pesagem coletiva do condomínio';
+    }
+
+    const weightText = hasInd ? `${fmt(d.totalKg)} kg` : (isVal ? 'Indicador coletivo' : 'Aguardando pesagem');
+    const xpText = isVal ? `+${fmtInt(d.xp)} XP` : 'Não liberado';
+    const co2Text = hasInd ? `${fmt(d.co2)} kg` : '—';
+
+    const card = document.createElement('div');
+    card.className = 'hist-card';
+    card.innerHTML = `
+      <div class="hist-head">
+        <div>
+          <strong class="mono" style="font-size:13.5px">${esc(d.code)}</strong>
+          <div style="font-size:11px;color:var(--t3);margin-top:2px">${esc(fmtDateTime(d.createdAt))}</div>
+        </div>
+        <span class="pill ${st.pill}">${esc(st.short || st.label)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--t2);margin-bottom:6px">Situação: <strong>${esc(st.label)}</strong>${d.collectionId ? ` • Coleta ${esc(d.collectionId)}` : ''}</div>
+      <div class="hist-grid">
+        <div><span>Material</span><strong>${esc(matText)}</strong></div>
+        <div><span>Peso validado</span><strong>${esc(weightText)}</strong></div>
+        <div><span>XP recebido</span><strong style="color:${isVal?'var(--g700)':'var(--t2)'}">${esc(xpText)}</strong></div>
+        <div><span>CO₂ estimado evitado</span><strong>${esc(co2Text)}</strong></div>
+      </div>`;
+    listEl.appendChild(card);
+  });
+}
+
+function renderResidentDashboard(user, condo, uMet, cMet){
+  document.getElementById('dash-my-kg').textContent = `${fmt(uMet.individualKg)} kg`;
+  document.getElementById('dash-my-co2').textContent = `${fmt(uMet.individualCo2)} kg`;
+  document.getElementById('dash-condo-label').textContent = condo ? condo.name : '—';
+
+  // Gráfico 6 meses (condomínio confirmado)
+  const series = getLast6MonthsSeries(user.condoId);
+  const chart = document.getElementById('dash-evolution-chart');
+  chart.replaceChildren();
+  const maxKg = Math.max(...series.map(s => s.kg), 10);
+  series.forEach((s, idx) => {
+    const col = document.createElement('div');
+    col.className = idx === series.length - 1 ? 'bar-col current' : 'bar-col';
+    const pct = s.kg > 0 ? Math.max(10, Math.round((s.kg / maxKg) * 100)) : 4;
+    col.innerHTML = `<span class="bar-val">${s.kg>0?fmt(s.kg,0):'0'}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div><span class="bar-lbl">${esc(s.label)}</span>`;
+    chart.appendChild(col);
+  });
+
+  // Distribuição de materiais do condomínio
+  const matBox = document.getElementById('dash-material-list');
+  matBox.replaceChildren();
+  const totalC = Math.max(cMet.totalKg, 0.1);
+  [['papelPlastico','Papel e Plástico'],['metal','Metais e Alumínio'],['vidro','Vidros']].forEach(([k, lbl]) => {
+    const v = cMet.weights[k] || 0;
+    const pct = cMet.totalKg > 0 ? Math.min(100, (v/totalC)*100) : 0;
+    const row = document.createElement('div');
+    row.innerHTML = `<div class="mat-top"><span>${lbl}</span><strong>${fmt(v)} kg</strong></div><div class="progress-track light" style="height:6px"><div class="progress-fill green" style="width:${pct.toFixed(1)}%"></div></div>`;
+    matBox.appendChild(row);
+  });
+
+  // Comunidade (rede inteira confirmada)
+  const net = getNetworkMetrics();
+  document.getElementById('dash-comm-sub').textContent = `${db.condos.length} condomínios/residências cadastrados`;
+  document.getElementById('dash-comm-kg').textContent = `${fmt(net.totalKg)} kg`;
+  document.getElementById('dash-comm-trees').textContent = fmtInt(net.trees);
+  document.getElementById('dash-comm-water').textContent = net.waterLiters >= 1000 ? `${fmt(net.waterLiters/1000,1)} mil L` : `${fmtInt(net.waterLiters)} L`;
+  document.getElementById('dash-comm-landfill').textContent = `${fmt(net.landfillM3)} m³`;
+}
+
+function renderResidentRewardsAndAchievements(user, condo, cMet){
+  // Desafio do mês (500 kg confirmados do condomínio no mês atual)
+  const monthKg = getCondoMetrics(user.condoId, currentMonthKey()).totalKg;
+  const monthPct = Math.min(100, (monthKg / MONTHLY_CHALLENGE_GOAL_KG) * 100);
+  const doneMonth = monthKg >= MONTHLY_CHALLENGE_GOAL_KG;
+  document.getElementById('monthly-challenge-box').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span class="pill pill-dark">Desafio do mês • ${esc(fmtMonthLabel(currentMonthKey()))}</span>
+      <span class="pill ${doneMonth?'pill-green':'pill-amber'}">${doneMonth?'Meta atingida':'Em andamento'}</span>
+    </div>
+    <h3>Meta coletiva: ${MONTHLY_CHALLENGE_GOAL_KG} kg reciclados</h3>
+    <p>Nossa comunidade (${esc(condo?.name||'')}) precisa reciclar ${MONTHLY_CHALLENGE_GOAL_KG} kg confirmados neste mês para alcançar a meta coletiva.</p>
+    <div class="xp-row"><span>Pesagens confirmadas no mês</span><strong>${fmt(monthKg)} / ${MONTHLY_CHALLENGE_GOAL_KG} kg (${Math.round(monthPct)}%)</strong></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${monthPct.toFixed(1)}%"></div></div>`;
+
+  // Recompensas Coletivas
+  document.getElementById('rewards-condo-xp').textContent = `${fmtInt(cMet.xp)} XP confirmado`;
+  const rBox = document.getElementById('rewards-container');
+  rBox.replaceChildren();
+  REWARDS.forEach(r => {
+    const pct = Math.min(100, (cMet.xp / r.metaXp) * 100);
+    const unlocked = cMet.xp >= r.metaXp;
+    const card = document.createElement('div');
+    card.className = unlocked ? 'reward-card unlocked' : 'reward-card';
+    card.innerHTML = `
+      <div class="reward-top">
+        <div class="reward-title">
+          <div class="m-icon ${r.type==='agua'?'blue':'amber'}" style="margin:0">${r.type==='agua'
+            ? '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+            : '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'}</div>
+          <div><h4>${esc(r.title)}</h4><p>${unlocked ? `Meta de ${fmtInt(r.metaXp)} XP atingida` : `${fmtInt(cMet.xp)} / ${fmtInt(r.metaXp)} XP`}</p></div>
+        </div>
+        <span class="pill ${unlocked?'pill-green':'pill-gray'}">${unlocked?'Garantido':'Bloqueado'}</span>
+      </div>
+      <div class="progress-track light"><div class="progress-fill ${unlocked?'green':'amber'}" style="width:${pct.toFixed(1)}%"></div></div>`;
+    rBox.appendChild(card);
+  });
+
+  // Conquistas
+  const achs = evaluateAchievements(user);
+  const unlockedCount = achs.filter(a => a.unlocked).length;
+  document.getElementById('ach-count-label').textContent = `${unlockedCount} / ${achs.length} conquistadas`;
+  const aBox = document.getElementById('achievements-container');
+  aBox.replaceChildren();
+  const icons = {
+    star:'<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    shield:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    crown:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+    bolt:'<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    users:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+  };
+  achs.forEach(a => {
+    const el = document.createElement('div');
+    el.className = a.unlocked ? 'ach-card unlocked' : 'ach-card';
+    const curLabel = a.unit === 'kg' ? `${fmt(Math.min(a.current,a.target))} / ${a.target} kg` : `${Math.min(a.current,a.target)} / ${a.target} ${a.unit}`;
+    el.innerHTML = `
+      <div class="ach-icon">${icons[a.icon]}</div>
+      <div class="ach-body">
+        <div class="ach-top">
+          <h4>${esc(a.name)}</h4>
+          <span class="pill ${a.unlocked?'pill-green':'pill-gray'}">${a.unlocked?'Conquistada':'Bloqueada'}</span>
+        </div>
+        <p>${esc(a.desc)}</p>
+        <div class="ach-prog-row"><span>Progresso confirmado</span><strong>${esc(curLabel)}</strong></div>
+        <div class="progress-track light" style="height:6px"><div class="progress-fill ${a.unlocked?'green':'amber'}" style="width:${a.pct.toFixed(1)}%"></div></div>
+      </div>`;
+    aBox.appendChild(el);
+  });
+}
+
+function renderResidentRanking(user){
+  const box = document.getElementById('ranking-container');
+  box.replaceChildren();
+  const rows = db.condos.map(c => {
+    const m = getCondoMetrics(c.id);
+    return { condo: c, xp: m.xp, kg: m.totalKg, isMe: c.id === user.condoId };
+  }).sort((a,b) => b.xp - a.xp || b.kg - a.kg);
+
+  rows.forEach((r, i) => {
+    const pos = i + 1;
+    const item = document.createElement('div');
+    item.className = r.isMe ? 'rank-item is-me' : 'rank-item';
+    item.innerHTML = `
+      <div class="rank-pos ${pos<=3?'p'+pos:''}">${pos}º</div>
+      <div class="rank-info">
+        <h4>${esc(r.condo.name)}${r.isMe?' (Seu local)':''}</h4>
+        <p>${esc(r.condo.code)} • ${fmt(r.kg)} kg confirmados</p>
+      </div>
+      <div class="rank-xp">${fmtInt(r.xp)} XP</div>`;
+    box.appendChild(item);
+  });
+}
+
+function renderGuide(){
+  const tabsEl = document.getElementById('guide-tabs');
+  tabsEl.replaceChildren();
+  Object.keys(GUIDE_DATA).forEach(k => {
+    const g = GUIDE_DATA[k];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = k === activeGuideCat ? 'guide-tab active' : 'guide-tab';
+    btn.innerHTML = `${g.icon}<span>${esc(g.name)}</span>`;
+    btn.addEventListener('click', () => { activeGuideCat = k; renderGuide(); });
+    tabsEl.appendChild(btn);
+  });
+
+  const g = GUIDE_DATA[activeGuideCat];
+  document.getElementById('guide-content').innerHTML = `
+    <div class="guide-sec">
+      <h5 style="color:var(--g700)">Materiais aceitos</h5>
+      <ul>${g.accepted.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    </div>
+    <div class="guide-sec">
+      <h5 style="color:var(--red-t)">Não descartar nesta categoria</h5>
+      <ul>${g.rejected.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    </div>
+    <div class="guide-sec">
+      <h5 style="color:var(--t1)">Como preparar</h5>
+      <p style="font-size:12px;color:var(--t2);line-height:1.5">${esc(g.prep)}</p>
+    </div>
+    <div class="guide-sec">
+      <h5 style="color:var(--blu-t)">Cuidados antes da lixeira coletiva</h5>
+      <p style="font-size:12px;color:var(--t2);line-height:1.5">${esc(g.care)}</p>
+    </div>`;
+}
+
+/* ==================== RENDERIZAÇÃO — PAINEL ADMINISTRATIVO ==================== */
+function renderAdminApp(){
+  if(!session || session.role !== 'admin') return;
+  renderAdminOverview();
+  renderAdminCondos();
+  renderAdminDiscards();
+  renderAdminCollections();
+  renderAdminWeighingSelectors();
+}
+
+function renderAdminOverview(){
+  const net = getNetworkMetrics();
+  const totalD = db.discards.length;
+  const waitCol = db.discards.filter(d => d.status === 'aguardando_coleta').length;
+  const waitWeigh = db.discards.filter(d => d.status === 'aguardando_pesagem' || d.status === 'em_transporte' || d.status === 'pesagem_realizada').length;
+  const validD = db.discards.filter(d => d.status === 'validado').length;
+
+  const kpis = [
+    ['Condomínios', fmtInt(db.condos.length), 'green'],
+    ['Participantes', fmtInt(db.users.length), 'blue'],
+    ['Descartes totais', fmtInt(totalD), 'purple'],
+    ['Aguardando coleta', fmtInt(waitCol), 'amber'],
+    ['Em processo/pesagem', fmtInt(waitWeigh), 'blue'],
+    ['Validados', fmtInt(validD), 'green'],
+    ['Kg confirmados', `${fmt(net.totalKg)} kg`, 'green']
+  ];
+  const grid = document.getElementById('admin-kpis');
+  grid.replaceChildren();
+  kpis.forEach(([lbl, val]) => {
+    const c = document.createElement('div');
+    c.className = 'metric-card';
+    c.innerHTML = `<div class="m-val" style="font-size:19px">${esc(val)}</div><div class="m-lbl">${esc(lbl)}</div>`;
+    grid.appendChild(c);
+  });
+
+  // Distribuição material
+  const matBox = document.getElementById('admin-mat-dist');
+  matBox.replaceChildren();
+  const tot = Math.max(net.totalKg, 0.1);
+  [['papelPlastico','Papel e Plástico'],['metal','Metais e Alumínio'],['vidro','Vidros']].forEach(([k, lbl]) => {
+    const kg = net.weights[k] || 0;
+    const pct = net.totalKg > 0 ? Math.min(100,(kg/tot)*100) : 0;
+    const d = document.createElement('div');
+    d.style.marginBottom = '9px';
+    d.innerHTML = `<div class="mat-top"><span>${lbl}</span><strong>${fmt(kg)} kg (${Math.round(pct)}%)</strong></div><div class="progress-track light" style="height:7px"><div class="progress-fill green" style="width:${pct.toFixed(1)}%"></div></div>`;
+    matBox.appendChild(d);
+  });
+
+  document.getElementById('cfg-xp-kg').value = db.config.xpPerKg;
+  document.getElementById('cfg-xp-fixed').value = db.config.fixedParticipationXp;
+
+  // Auditoria
+  const aud = document.getElementById('admin-audit-list');
+  aud.replaceChildren();
+  if(db.auditLog.length === 0){
+    aud.innerHTML = '<div class="audit-item">Nenhum evento registrado.</div>';
+  } else {
+    db.auditLog.slice(0, 12).forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'audit-item';
+      div.innerHTML = `<strong>${esc(fmtDateTime(a.at))}</strong> • ${esc(a.actor)} — ${esc(a.text)}`;
+      aud.appendChild(div);
+    });
+  }
+}
+
+function renderAdminCondos(){
+  document.getElementById('admin-condos-count').textContent = `${db.condos.length} locais`;
+  const box = document.getElementById('admin-condos-list');
+  box.replaceChildren();
+
+  db.condos.forEach(c => {
+    const m = getCondoMetrics(c.id);
+    const pCount = db.users.filter(u => u.condoId === c.id).length;
+    const monthPct = Math.min(100, (getCondoMetrics(c.id, currentMonthKey()).totalKg / MONTHLY_CHALLENGE_GOAL_KG) * 100);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <h4 style="font-size:14.5px">${esc(c.name)}</h4>
+          <p style="font-size:11.5px;color:var(--t2);margin-top:2px">Região: <strong>${esc(c.region)}</strong> • Código: <span class="mono">${esc(c.code)}</span> • ${pCount} participante(s)</p>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-pdf-condo="${esc(c.id)}">Relatório PDF</button>
+      </div>
+      <div class="grid-3" style="margin:11px 0">
+        <div class="comm-stat"><strong>${fmt(m.totalKg)} kg</strong><span>Reciclado conf.</span></div>
+        <div class="comm-stat"><strong>${fmtInt(m.xp)} XP</strong><span>XP acumulado</span></div>
+        <div class="comm-stat"><strong>${fmt(m.co2)} kg</strong><span>CO₂ evitado</span></div>
+      </div>
+      <div class="ach-prog-row"><span>Meta mensal (${MONTHLY_CHALLENGE_GOAL_KG} kg)</span><strong>${Math.round(monthPct)}%</strong></div>
+      <div class="progress-track light" style="height:6px"><div class="progress-fill green" style="width:${monthPct.toFixed(1)}%"></div></div>`;
+    card.querySelector('[data-pdf-condo]').addEventListener('click', () => openPdfModal(c.id));
+    box.appendChild(card);
+  });
+}
+
+function renderAdminDiscards(){
+  const selC = document.getElementById('adm-f-condo');
+  const prevVal = selC.value || 'all';
+  selC.innerHTML = '<option value="all">Todos os condomínios</option>' + db.condos.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  selC.value = prevVal;
+
+  const fCondo = selC.value;
+  const fUser = document.getElementById('adm-f-user').value.trim().toLowerCase();
+  const fDate = document.getElementById('adm-f-date').value;
+  const fCode = document.getElementById('adm-f-code').value.trim().toLowerCase();
+  const fStatus = document.getElementById('adm-f-status').value;
+
+  const list = db.discards.filter(d => {
+    const u = getUser(d.userId);
+    if(fCondo !== 'all' && d.condoId !== fCondo) return false;
+    if(fUser && !(u?.usuario||'').toLowerCase().includes(fUser)) return false;
+    if(fDate && !(d.createdAt||'').startsWith(fDate)) return false;
+    if(fCode && !d.code.toLowerCase().includes(fCode)) return false;
+    if(fStatus !== 'all' && d.status !== fStatus) return false;
+    return true;
+  }).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+
+  document.getElementById('admin-discards-count').textContent = `${list.length} registro(s)`;
+  const box = document.getElementById('admin-discards-list');
+  box.replaceChildren();
+  if(list.length === 0){
+    box.innerHTML = '<div class="card" style="text-align:center;font-size:12.5px;color:var(--t2)">Nenhum descarte encontrado.</div>';
+    return;
+  }
+  list.forEach(d => {
+    const u = getUser(d.userId);
+    const c = getCondo(d.condoId);
+    const st = DISCARD_STATUS[d.status] || DISCARD_STATUS.aguardando_coleta;
+    const card = document.createElement('div');
+    card.className = 'hist-card';
+    card.innerHTML = `
+      <div class="hist-head">
+        <div><strong class="mono">${esc(d.code)}</strong> • <span style="font-size:12px">${esc(u?.usuario||'—')} (${esc(u?.codigo||'')})</span></div>
+        <span class="pill ${st.pill}">${esc(st.short || st.label)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--t2)">
+        ${esc(c?.name||'—')} • Registrado em ${esc(fmtDateTime(d.createdAt))}
+        ${d.collectionId ? ` • Coleta: <strong>${esc(d.collectionId)}</strong>` : ' • Sem coleta vinculada'}
+        ${d.status === 'validado' ? ` • <strong>+${fmtInt(d.xp)} XP</strong> (${d.distributionMode==='individual' ? fmt(d.totalKg)+' kg indiv.' : 'peso coletivo'})` : ''}
+      </div>`;
+    box.appendChild(card);
+  });
+}
+
+function renderAdminCollections(){
+  const selCondo = document.getElementById('col-condo');
+  const prev = selCondo.value || db.condos[0]?.id || '';
+  selCondo.innerHTML = db.condos.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if(prev) selCondo.value = prev;
+  if(!document.getElementById('col-date').value) document.getElementById('col-date').value = todayISO();
+
+  renderPendingCodesForCollection();
+
+  const cols = [...db.collections].sort((a,b) => b.id.localeCompare(a.id));
+  document.getElementById('admin-collections-count').textContent = `${cols.length} coleta(s)`;
+  const box = document.getElementById('admin-collections-list');
+  box.replaceChildren();
+
+  cols.forEach(col => {
+    const condo = getCondo(col.condoId);
+    const stepIdx = COLLECTION_STEPS.findIndex(s => s.key === col.status);
+    const totalKg = col.machineWeights ? sumWeights(col.machineWeights) : null;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const codes = col.discardIds.map(id => db.discards.find(d => d.id === id)?.code || id);
+
+    let actionsHtml = '';
+    if(stepIdx < 4){
+      actionsHtml = `<button type="button" class="btn btn-primary btn-sm" data-adv-col="${esc(col.id)}">Avançar para: ${esc(COLLECTION_STEPS[stepIdx+1].label)}</button>`;
+    } else if(stepIdx === 4 || stepIdx === 5){
+      actionsHtml = `<button type="button" class="btn btn-primary btn-sm" data-goto-weigh="${esc(col.id)}">Ir para Pesagem & Validação</button>`;
+    }
+
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+        <div>
+          <strong class="mono" style="font-size:14px">${esc(col.id)}</strong> • <strong>${esc(condo?.name||'—')}</strong>
+          <div style="font-size:11.5px;color:var(--t2);margin-top:2px">Retirada: ${esc(col.pickupDate)} • Destino: ${esc(col.center)}</div>
+        </div>
+        <span class="pill ${col.status==='validado'?'pill-green':'pill-blue'}">${esc(COLLECTION_STEPS[stepIdx]?.label || col.status)}</span>
+      </div>
+      <div class="stepper-row">
+        ${COLLECTION_STEPS.map((s,i)=>`<span class="step-chip ${i<stepIdx?'done':i===stepIdx?'curr':''}">${esc(s.label)}</span>`).join('')}
+      </div>
+      <div style="font-size:11.5px;color:var(--t2);margin-bottom:8px">
+        Códigos associados (${codes.length}): <span class="mono">${esc(codes.join(', ') || 'Nenhum')}</span>
+        ${totalKg !== null ? `<br>Pesagem registrada: <strong>${fmt(totalKg)} kg</strong> (Papel/Plást. ${fmt(col.machineWeights.papelPlastico)} kg • Metais ${fmt(col.machineWeights.metal)} kg • Vidro ${fmt(col.machineWeights.vidro)} kg)` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${actionsHtml}</div>`;
+
+    const advBtn = card.querySelector('[data-adv-col]');
+    if(advBtn) advBtn.addEventListener('click', () => advanceCollectionStatus(col.id));
+    const wBtn = card.querySelector('[data-goto-weigh]');
+    if(wBtn) wBtn.addEventListener('click', () => {
+      switchAdminTab('weighing');
+      document.getElementById('w-condo').value = col.condoId;
+      renderAdminWeighingCollections(col.id);
+    });
+    box.appendChild(card);
+  });
+}
+
+function renderPendingCodesForCollection(){
+  const condoId = document.getElementById('col-condo').value;
+  const pending = db.discards.filter(d => d.condoId === condoId && d.status === 'aguardando_coleta' && !d.collectionId);
+  const box = document.getElementById('col-pending-codes');
+  box.replaceChildren();
+  if(pending.length === 0){
+    box.innerHTML = '<div style="font-size:12px;color:var(--t3);padding:6px">Nenhum código aguardando coleta neste condomínio.</div>';
+    return;
+  }
+  pending.forEach(d => {
+    const u = getUser(d.userId);
+    const lbl = document.createElement('label');
+    lbl.className = 'check-item';
+    lbl.innerHTML = `<span><strong class="mono">${esc(d.code)}</strong> • ${esc(u?.usuario||'—')} (${esc(fmtDateTime(d.createdAt))})</span><input type="checkbox" value="${esc(d.id)}" checked>`;
+    box.appendChild(lbl);
+  });
+}
+
+function advanceCollectionStatus(colId){
+  const col = db.collections.find(c => c.id === colId);
+  if(!col) return;
+  const idx = COLLECTION_STEPS.findIndex(s => s.key === col.status);
+  if(idx < 0 || idx >= 4) return; // Passos 5->6->7 acontecem na tela de Pesagem & Validação
+  const nextStep = COLLECTION_STEPS[idx + 1];
+  col.status = nextStep.key;
+  col.discardIds.forEach(id => {
+    const d = db.discards.find(x => x.id === id);
+    if(d && d.status !== 'validado') d.status = nextStep.discardStatus;
+  });
+  logAudit('Administrador', `Coleta ${col.id} avançada para "${nextStep.label}".`);
+  saveDB(db);
+  renderAdminApp();
+}
+
+/* ==================== PESAGEM & DISTRIBUIÇÃO (ADMIN) ==================== */
+function renderAdminWeighingSelectors(){
+  const selC = document.getElementById('w-condo');
+  const prev = selC.value || db.condos[0]?.id || '';
+  selC.innerHTML = db.condos.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if(prev) selC.value = prev;
+  renderAdminWeighingCollections();
+}
+
+function renderAdminWeighingCollections(forceColId=null){
+  const condoId = document.getElementById('w-condo').value;
+  const openCols = db.collections.filter(c => c.condoId === condoId && c.status !== 'validado');
+  const selCol = document.getElementById('w-collection');
+  selCol.innerHTML = openCols.map(c => `<option value="${esc(c.id)}">${esc(c.id)} — ${esc(c.pickupDate)} (${c.discardIds.length} código(s))</option>`).join('');
+
+  if(openCols.length === 0){
+    document.getElementById('w-form-area').classList.add('hidden');
+    document.getElementById('w-empty-msg').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('w-empty-msg').classList.add('hidden');
+  document.getElementById('w-form-area').classList.remove('hidden');
+  if(forceColId && openCols.some(c => c.id === forceColId)) selCol.value = forceColId;
+  loadWeighingFormForCollection();
+}
+
+function loadWeighingFormForCollection(){
+  const col = db.collections.find(c => c.id === document.getElementById('w-collection').value);
+  if(!col) return;
+  showAlert('weigh-adm-error','');
+  showAlert('weigh-adm-success','');
+
+  document.getElementById('w-pp').value = col.machineWeights?.papelPlastico ?? 0;
+  document.getElementById('w-metal').value = col.machineWeights?.metal ?? 0;
+  document.getElementById('w-vidro').value = col.machineWeights?.vidro ?? 0;
+  document.getElementById('w-date').value = col.weighingDate || todayISO();
+  document.getElementById('w-mode').value = col.distributionMode || 'individual';
+  document.getElementById('w-notes').value = col.notes || '';
+
+  const tbody = document.getElementById('w-dist-tbody');
+  tbody.replaceChildren();
+  col.discardIds.forEach(did => {
+    const d = db.discards.find(x => x.id === did);
+    if(!d) return;
+    const u = getUser(d.userId);
+    const tr = document.createElement('tr');
+    tr.dataset.discardId = d.id;
+    tr.innerHTML = `
+      <td class="mono">${esc(d.code)}</td>
+      <td>${esc(u?.usuario||'—')}</td>
+      <td><input type="number" class="dist-in" data-cat="papelPlastico" min="0" step="0.1" value="${d.weights?.papelPlastico ?? 0}"></td>
+      <td><input type="number" class="dist-in" data-cat="metal" min="0" step="0.1" value="${d.weights?.metal ?? 0}"></td>
+      <td><input type="number" class="dist-in" data-cat="vidro" min="0" step="0.1" value="${d.weights?.vidro ?? 0}"></td>`;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.dist-in').forEach(inp => inp.addEventListener('input', updateWeighingBalance));
+  toggleWeighingModeUI();
+  updateWeighingBalance();
+}
+
+function toggleWeighingModeUI(){
+  const mode = document.getElementById('w-mode').value;
+  document.getElementById('w-individual-box').classList.toggle('hidden', mode !== 'individual');
+  const note = document.getElementById('w-collective-note');
+  if(mode === 'coletivo'){
+    note.textContent = `Modo coletivo ativo: nenhum peso individual será inventado. O peso total ficará registrado no condomínio e cada código associado receberá ${db.config.fixedParticipationXp} XP fixo de participação após validação.`;
+    note.classList.remove('hidden');
+    note.classList.add('visible');
+  } else {
+    note.classList.add('hidden');
+    note.classList.remove('visible');
+  }
+}
+
+function getMachineWeightsInput(){
+  return {
+    papelPlastico: parseFloat(document.getElementById('w-pp').value) || 0,
+    metal: parseFloat(document.getElementById('w-metal').value) || 0,
+    vidro: parseFloat(document.getElementById('w-vidro').value) || 0
+  };
+}
+
+function getIndividualDistributionInputs(){
+  const rows = [];
+  document.querySelectorAll('#w-dist-tbody tr').forEach(tr => {
+    const id = tr.dataset.discardId;
+    const pp = parseFloat(tr.querySelector('[data-cat="papelPlastico"]').value) || 0;
+    const mt = parseFloat(tr.querySelector('[data-cat="metal"]').value) || 0;
+    const vd = parseFloat(tr.querySelector('[data-cat="vidro"]').value) || 0;
+    rows.push({ discardId: id, weights: { papelPlastico: pp, metal: mt, vidro: vd } });
+  });
+  return rows;
+}
+
+function updateWeighingBalance(){
+  const mw = getMachineWeightsInput();
+  const rows = getIndividualDistributionInputs();
+  const sums = { papelPlastico:0, metal:0, vidro:0 };
+  rows.forEach(r => {
+    sums.papelPlastico += r.weights.papelPlastico;
+    sums.metal += r.weights.metal;
+    sums.vidro += r.weights.vidro;
+  });
+  const bar = document.getElementById('w-balance-bar');
+  bar.replaceChildren();
+  [['papelPlastico','Papel/Plást.'],['metal','Metais'],['vidro','Vidro']].forEach(([k,lbl]) => {
+    const diff = Number((mw[k] - sums[k]).toFixed(2));
+    const ok = Math.abs(diff) <= 0.01;
+    const div = document.createElement('div');
+    div.className = `balance-item ${ok?'ok':'bad'}`;
+    div.innerHTML = `<strong>${lbl}</strong><div>Distribuído: ${fmt(sums[k])} / ${fmt(mw[k])} kg</div><div>${ok?'Compatível':`Diferença: ${fmt(diff)} kg`}</div>`;
+    bar.appendChild(div);
+  });
+}
+
+function processWeighing(validateAndRelease){
+  showAlert('weigh-adm-error','');
+  showAlert('weigh-adm-success','');
+  const col = db.collections.find(c => c.id === document.getElementById('w-collection').value);
+  if(!col) return;
+  if(col.xpReleased || col.status === 'validado'){
+    showAlert('weigh-adm-error','Esta coleta já foi validada e teve seus pontos liberados. Revalidação bloqueada.');
+    return;
+  }
+
+  const mw = getMachineWeightsInput();
+  if(mw.papelPlastico < 0 || mw.metal < 0 || mw.vidro < 0){
+    showAlert('weigh-adm-error','Não são permitidos pesos negativos.');
+    return;
+  }
+  const totalMachine = sumWeights(mw);
+  if(totalMachine <= 0){
+    showAlert('weigh-adm-error','Informe pelo menos um peso maior que zero registrado pela máquina.');
+    return;
+  }
+
+  const mode = document.getElementById('w-mode').value;
+  const wDate = document.getElementById('w-date').value || todayISO();
+  const notes = document.getElementById('w-notes').value.trim();
+  const distRows = getIndividualDistributionInputs();
+
+  if(mode === 'individual'){
+    if(distRows.length === 0){
+      showAlert('weigh-adm-error','Não há códigos associados para rateio individual. Utilize o modo coletivo.');
+      return;
+    }
+    const sums = { papelPlastico:0, metal:0, vidro:0 };
+    for(const r of distRows){
+      if(r.weights.papelPlastico < 0 || r.weights.metal < 0 || r.weights.vidro < 0){
+        showAlert('weigh-adm-error','Os pesos individuais distribuídos não podem ser negativos.');
+        return;
+      }
+      sums.papelPlastico += r.weights.papelPlastico;
+      sums.metal += r.weights.metal;
+      sums.vidro += r.weights.vidro;
+    }
+    if(Math.abs(sums.papelPlastico - mw.papelPlastico) > 0.01 ||
+       Math.abs(sums.metal - mw.metal) > 0.01 ||
+       Math.abs(sums.vidro - mw.vidro) > 0.01){
+      showAlert('weigh-adm-error','Inconsistência no rateio: a soma dos pesos individuais por categoria deve corresponder exatamente ao peso registrado pela máquina.');
+      return;
+    }
+  }
+
+  // Salva dados da pesagem na coleta
+  col.machineWeights = mw;
+  col.weighingDate = wDate;
+  col.distributionMode = mode;
+  col.notes = notes;
+
+  if(!validateAndRelease){
+    col.status = 'pesagem_concluida';
+    col.discardIds.forEach(did => {
+      const d = db.discards.find(x => x.id === did);
+      if(!d || d.status === 'validado') return;
+      d.status = 'pesagem_realizada';
+      d.distributionMode = mode;
+      if(mode === 'individual'){
+        const found = distRows.find(r => r.discardId === d.id);
+        d.weights = found ? found.weights : { papelPlastico:0, metal:0, vidro:0 };
+        d.totalKg = sumWeights(d.weights);
+        d.co2 = calcCo2(d.weights);
+      } else {
+        d.weights = null; d.totalKg = null; d.co2 = null;
+      }
+    });
+    logAudit('Administrador', `Pesagem registrada na coleta ${col.id} (${fmt(totalMachine)} kg) — aguardando validação final.`);
+    saveDB(db);
+    showAlert('weigh-adm-success',`Pesagem de ${fmt(totalMachine)} kg salva. Os descartes agora estão como "Pesagem realizada".`);
+    renderAdminApp();
+    return;
+  }
+
+  // Validação definitiva e liberação de pontos (com trava de duplicidade)
+  let totalXpReleased = 0;
+  col.status = 'validado';
+  col.validatedAt = new Date().toISOString();
+  col.xpReleased = true;
+
+  col.discardIds.forEach(did => {
+    const d = db.discards.find(x => x.id === did);
+    if(!d || d.status === 'validado') return; // Impede XP duplicado
+    d.status = 'validado';
+    d.distributionMode = mode;
+    d.validatedAt = col.validatedAt;
+    if(mode === 'individual'){
+      const found = distRows.find(r => r.discardId === d.id);
+      d.weights = found ? found.weights : { papelPlastico:0, metal:0, vidro:0 };
+      d.totalKg = sumWeights(d.weights);
+      d.co2 = calcCo2(d.weights);
+      d.xp = Math.round(d.totalKg * db.config.xpPerKg);
+    } else {
+      d.weights = null;
+      d.totalKg = null;
+      d.co2 = null;
+      d.xp = db.config.fixedParticipationXp;
+    }
+    totalXpReleased += d.xp;
+  });
+
+  const condoName = getCondo(col.condoId)?.name || col.condoId;
+  logAudit('Administrador', `Coleta ${col.id} (${condoName}) validada: ${fmt(totalMachine)} kg confirmados (${mode}) e ${fmtInt(totalXpReleased)} XP liberados.`);
+  saveDB(db);
+  showAlert('weigh-adm-success',`Coleta ${col.id} validada! ${fmt(totalMachine)} kg confirmados e ${fmtInt(totalXpReleased)} XP liberados aos participantes.`);
+  renderAdminApp();
+}
+
+/* ==================== RELATÓRIO MENSAL EM PDF ==================== */
+function openPdfModal(defaultCondoId=null){
+  const selC = document.getElementById('pdf-condo');
+  if(session?.role === 'resident'){
+    const u = getUser(session.userId);
+    const c = getCondo(u.condoId);
+    selC.innerHTML = `<option value="${esc(c.id)}">${esc(c.name)}</option>`;
+    selC.disabled = true;
+  } else {
+    selC.disabled = false;
+    selC.innerHTML = db.condos.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    if(defaultCondoId) selC.value = defaultCondoId;
+  }
+  document.getElementById('pdf-month').value = currentMonthKey();
+  renderPdfPreview();
+  document.getElementById('modal-pdf').classList.add('active');
+}
+
+function buildReportHTML(condoId, monthKey){
+  const condo = getCondo(condoId);
+  const curr = getCondoMetrics(condoId, monthKey);
+  const prevKey = prevMonthKey(monthKey);
+  const prev = getCondoMetrics(condoId, prevKey);
+  const series = getLast6MonthsSeries(condoId);
+  const maxKg = Math.max(...series.map(s => s.kg), 10);
+
+  let compText = 'Sem dados confirmados no mês anterior para comparação.';
+  if(prev.totalKg > 0){
+    const diff = curr.totalKg - prev.totalKg;
+    const pct = (diff / prev.totalKg) * 100;
+    const sign = diff >= 0 ? '+' : '';
+    compText = `Comparação com ${fmtMonthLabel(prevKey)} (${fmt(prev.totalKg)} kg): ${sign}${fmt(diff)} kg (${sign}${fmt(pct)}%).`;
+  }
+
+  return `
+    <div class="pdf-header">
+      <div>
+        <h2>Arca Verde — Relatório Ambiental Mensal</h2>
+        <div style="font-size:12px;color:#56665c;margin-top:3px"><strong>${esc(condo?.name||'—')}</strong> (${esc(condo?.code||'')})</div>
+      </div>
+      <div style="text-align:right;font-size:11px;color:#56665c">
+        <div>Período: <strong>${esc(fmtMonthLabel(monthKey))}</strong></div>
+        <div>Emitido em: ${esc(new Date().toLocaleDateString('pt-BR'))}</div>
+      </div>
+    </div>
+    <div class="pdf-kpi-grid">
+      <div class="pdf-kpi"><span>Total reciclado confirmado</span><strong>${fmt(curr.totalKg)} kg</strong></div>
+      <div class="pdf-kpi"><span>CO₂ estimado evitado</span><strong>${fmt(curr.co2)} kg</strong></div>
+      <div class="pdf-kpi"><span>Descartes (Validados / Reg.)</span><strong>${curr.validatedCount} / ${curr.registeredCount}</strong></div>
+      <div class="pdf-kpi"><span>XP confirmado no período</span><strong>${fmtInt(curr.xp)} XP</strong></div>
+    </div>
+    <table class="pdf-table">
+      <thead><tr><th>Categoria de material</th><th>Peso confirmado (kg)</th><th>CO₂ evitado estimado (kg)</th></tr></thead>
+      <tbody>
+        <tr><td>Papel e Plástico</td><td>${fmt(curr.weights.papelPlastico)}</td><td>${fmt(curr.weights.papelPlastico * CO2_FACTORS.papelPlastico)}</td></tr>
+        <tr><td>Metais e Alumínio</td><td>${fmt(curr.weights.metal)}</td><td>${fmt(curr.weights.metal * CO2_FACTORS.metal)}</td></tr>
+        <tr><td>Vidros</td><td>${fmt(curr.weights.vidro)}</td><td>${fmt(curr.weights.vidro * CO2_FACTORS.vidro)}</td></tr>
+        <tr><th>Total confirmado</th><th>${fmt(curr.totalKg)} kg</th><th>${fmt(curr.co2)} kg</th></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11.5px;color:#15211a;margin:8px 0"><strong>Evolução vs. mês anterior:</strong> ${esc(compText)}</p>
+    <div style="margin-top:12px">
+      <div style="font-size:11.5px;font-weight:600;margin-bottom:6px">Evolução mensal confirmada (últimos 6 meses em kg)</div>
+      <div class="bar-chart" style="height:105px">
+        ${series.map(s => {
+          const pct = s.kg > 0 ? Math.max(10, Math.round((s.kg/maxKg)*100)) : 4;
+          return `<div class="bar-col ${s.month===monthKey?'current':''}"><span class="bar-val">${s.kg>0?fmt(s.kg,0):'0'}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div><span class="bar-lbl">${esc(s.label)}</span></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <p style="font-size:10px;color:#56665c;margin-top:12px;border-top:1px solid #e3e9e4;padding-top:8px">
+      Nota de transparência: este documento contabiliza exclusivamente coletas pesadas e validadas no sistema demonstrativo Arca Verde. Registros pendentes não compõem os totais confirmados.
+    </p>`;
+}
+
+function renderPdfPreview(){
+  const condoId = document.getElementById('pdf-condo').value;
+  const monthKey = document.getElementById('pdf-month').value || currentMonthKey();
+  const html = buildReportHTML(condoId, monthKey);
+  document.getElementById('pdf-preview-container').innerHTML = html;
+  document.getElementById('print-report-sheet').innerHTML = html;
+}
+
+/* ==================== NAVEGAÇÃO, AUTH E EVENTOS ==================== */
+function showAlert(id, msg){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!msg){ el.textContent=''; el.classList.remove('visible'); return; }
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+
+function switchResidentTab(tabId){
+  document.getElementById('screen-history').classList.remove('active');
+  document.querySelectorAll('.tab-screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tabId}`)?.classList.add('active');
+  document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add('active');
+}
+
+function switchAdminTab(tabId){
+  document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`admin-tab-${tabId}`)?.classList.add('active');
+  document.querySelector(`.admin-nav-btn[data-admin-tab="${tabId}"]`)?.classList.add('active');
+  if(tabId === 'weighing') renderAdminWeighingSelectors();
+}
+
+function enterResident(user, animate){
+  session = { role:'resident', userId: user.id };
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(_){}
+  document.getElementById('app-shell').classList.remove('admin-mode');
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-register').classList.add('hidden');
+  document.getElementById('admin-shell').classList.add('hidden');
+  document.getElementById('resident-area').classList.remove('hidden');
+  switchResidentTab('home');
+  renderResidentApp();
+
+  if(animate){
+    const w = document.getElementById('screen-welcome');
+    document.getElementById('welcome-title').textContent = `Bem-vindo(a), ${user.usuario}!`;
+    document.getElementById('welcome-sub').textContent = `${getCondo(user.condoId)?.name||''} • ${user.codigo}`;
+    w.classList.add('active');
+    setTimeout(() => w.classList.remove('active'), 1600);
+  }
+}
+
+function enterAdmin(){
+  session = { role:'admin' };
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }catch(_){}
+  document.getElementById('app-shell').classList.add('admin-mode');
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-register').classList.add('hidden');
+  document.getElementById('resident-area').classList.add('hidden');
+  document.getElementById('admin-shell').classList.remove('hidden');
+  switchAdminTab('overview');
+  renderAdminApp();
+}
+
+function logout(){
+  session = null;
+  try{ localStorage.removeItem(SESSION_KEY); }catch(_){}
+  document.getElementById('app-shell').classList.remove('admin-mode');
+  document.getElementById('resident-area').classList.add('hidden');
+  document.getElementById('admin-shell').classList.add('hidden');
+  document.getElementById('screen-register').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+  document.getElementById('form-login').reset();
+  showAlert('login-error','');
+}
+
+// Listeners Auth
+document.getElementById('form-login').addEventListener('submit', e => {
+  e.preventDefault();
+  const uIn = document.getElementById('login-user').value.trim();
+  const pIn = document.getElementById('login-pass').value;
+  if(!uIn || !pIn){ showAlert('login-error','Informe usuário e senha.'); return; }
+  const acc = db.users.find(u => u.usuario.toLowerCase() === uIn.toLowerCase());
+  if(!acc){ showAlert('login-error','Usuário não encontrado. Crie uma conta ou use o acesso demonstrativo.'); return; }
+  if(acc.isDemo || acc.passHash === hashDemoSecret(acc.usuario, pIn)){
+    showAlert('login-error','');
+    enterResident(acc, true);
+  } else {
+    showAlert('login-error','Senha incorreta para este usuário.');
+  }
+});
+document.getElementById('btn-demo-resident').addEventListener('click', () => enterResident(db.users[0], true));
+document.getElementById('btn-demo-admin').addEventListener('click', enterAdmin);
+document.getElementById('btn-logout').addEventListener('click', logout);
+document.getElementById('btn-admin-logout').addEventListener('click', logout);
+
+function updateRegPreview(){
+  document.getElementById('reg-code-preview').textContent = buildParticipantCode(
+    document.getElementById('reg-regiao').value,
+    document.getElementById('reg-condo').value,
+    document.getElementById('reg-unidade').value
+  );
+}
+document.getElementById('btn-open-register').addEventListener('click', () => {
+  showAlert('login-error',''); showAlert('reg-error','');
+  document.getElementById('condo-suggestions').innerHTML = db.condos.map(c => `<option value="${esc(c.name)}"></option>`).join('');
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-register').classList.remove('hidden');
+  updateRegPreview();
+});
+document.getElementById('btn-back-login').addEventListener('click', () => {
+  document.getElementById('screen-register').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+});
+['reg-regiao','reg-condo','reg-unidade'].forEach(id => document.getElementById(id).addEventListener('input', updateRegPreview));
+
+document.getElementById('form-register').addEventListener('submit', e => {
+  e.preventDefault();
+  const usuario = document.getElementById('reg-user').value.trim();
+  const regiao = document.getElementById('reg-regiao').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+  const condoName = document.getElementById('reg-condo').value.trim();
+  const unidade = document.getElementById('reg-unidade').value.trim();
+  const senha = document.getElementById('reg-pass').value;
+  if(!usuario || !condoName || !unidade){ showAlert('reg-error','Preencha todos os campos obrigatórios.'); return; }
+  if(regiao.length !== 3){ showAlert('reg-error','A região deve conter exatamente 3 letras.'); return; }
+  if(senha.length < 4){ showAlert('reg-error','A senha deve ter pelo menos 4 caracteres.'); return; }
+  if(db.users.some(u => u.usuario.toLowerCase() === usuario.toLowerCase())){ showAlert('reg-error','Este nome de usuário já existe.'); return; }
+
+  let condo = db.condos.find(c => c.name.toLowerCase() === condoName.toLowerCase());
+  if(!condo){
+    const slug = condoName.replace(/^Condom[ií]nio\s+/i,'').replace(/[^a-zA-Z0-9À-ÿ]/g,'') || 'Local';
+    condo = { id: 'c_' + Date.now(), name: condoName, region: regiao, code: `${regiao}/${slug}`, unitsLabel: 'Participante cadastrado' };
+    db.condos.push(condo);
+  }
+  const newUser = {
+    id: 'u_' + Date.now(),
+    usuario,
+    condoId: condo.id,
+    unidade,
+    codigo: buildParticipantCode(regiao, condo.name, unidade),
+    isDemo: false,
+    passHash: hashDemoSecret(usuario, senha),
+    seenAchievements: []
+  };
+  db.users.push(newUser);
+  logAudit(usuario, `Novo participante cadastrado em ${condo.name} (${newUser.codigo}).`);
+  saveDB(db);
+  e.target.reset();
+  document.getElementById('reg-regiao').value = 'SPO';
+  enterResident(newUser, true);
+});
+
+// Navegação Morador & Histórico
+document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => switchResidentTab(b.dataset.tab)));
+document.getElementById('btn-open-history').addEventListener('click', () => {
+  renderResidentHistory();
+  document.getElementById('screen-history').classList.add('active');
+});
+document.getElementById('btn-close-history').addEventListener('click', () => document.getElementById('screen-history').classList.remove('active'));
+['hist-filter-period','hist-filter-material','hist-filter-status'].forEach(id => document.getElementById(id).addEventListener('change', renderResidentHistory));
+
+// Modal Registrar Código (Morador) — SEMPRE CRIA PENDENTE (AGUARDANDO COLETA)
+const modalCode = document.getElementById('modal-code');
+document.getElementById('btn-open-register-code').addEventListener('click', () => {
+  const user = getUser(session.userId);
+  showAlert('code-error','');
+  document.getElementById('modal-user-code').textContent = user.codigo;
+  document.getElementById('inp-bin-code').value = '';
+  modalCode.classList.add('active');
+  setTimeout(() => document.getElementById('inp-bin-code').focus(), 160);
+});
+document.getElementById('btn-close-code').addEventListener('click', () => modalCode.classList.remove('active'));
+modalCode.addEventListener('click', e => { if(e.target === modalCode) modalCode.classList.remove('active'); });
+
+document.getElementById('form-register-code').addEventListener('submit', e => {
+  e.preventDefault();
+  const user = getUser(session.userId);
+  const rawCode = document.getElementById('inp-bin-code').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(rawCode.length < 5 || !/^[A-Z0-9-]+$/.test(rawCode)){
+    showAlert('code-error','Informe um código válido gerado pela lixeira/totem (mínimo 5 caracteres alfanuméricos).');
+    return;
+  }
+  if(db.discards.some(d => d.code.toUpperCase() === rawCode)){
+    showAlert('code-error','Este código já foi registrado no sistema. Cada código pode ser utilizado apenas uma vez.');
+    return;
+  }
+
+  const record = {
+    id: 'd_' + Date.now(),
+    code: rawCode,
+    userId: user.id,
+    condoId: user.condoId,
+    createdAt: new Date().toISOString(),
+    status: 'aguardando_coleta',
+    collectionId: null,
+    distributionMode: null,
+    weights: null,
+    totalKg: null,
+    co2: null,
+    xp: 0,
+    validatedAt: null
+  };
+  db.discards.push(record);
+  logAudit(user.usuario, `Código ${rawCode} registrado em ${getCondo(user.condoId)?.name||''} (Aguardando coleta).`);
+  saveDB(db);
+
+  modalCode.classList.remove('active');
+  document.getElementById('ok-code').textContent = rawCode;
+  document.getElementById('ok-user').textContent = `${user.usuario} (${user.codigo})`;
+  document.getElementById('modal-code-ok').classList.add('active');
+  renderResidentApp();
+});
+document.getElementById('btn-ok-code-close').addEventListener('click', () => document.getElementById('modal-code-ok').classList.remove('active'));
+
+// Listeners Admin
+document.querySelectorAll('.admin-nav-btn').forEach(b => b.addEventListener('click', () => switchAdminTab(b.dataset.adminTab)));
+['adm-f-condo','adm-f-date','adm-f-status'].forEach(id => document.getElementById(id).addEventListener('change', renderAdminDiscards));
+['adm-f-user','adm-f-code'].forEach(id => document.getElementById(id).addEventListener('input', renderAdminDiscards));
+document.getElementById('col-condo').addEventListener('change', renderPendingCodesForCollection);
+
+document.getElementById('form-scoring-config').addEventListener('submit', e => {
+  e.preventDefault();
+  const xpKg = parseInt(document.getElementById('cfg-xp-kg').value, 10);
+  const xpFix = parseInt(document.getElementById('cfg-xp-fixed').value, 10);
+  if(xpKg > 0 && xpFix > 0){
+    db.config.xpPerKg = xpKg;
+    db.config.fixedParticipationXp = xpFix;
+    logAudit('Administrador', `Critérios de pontuação atualizados: ${xpKg} XP/kg e ${xpFix} XP fixo coletivo.`);
+    saveDB(db);
+    const msg = document.getElementById('cfg-saved-msg');
+    msg.textContent = 'Salvo!';
+    setTimeout(() => msg.textContent = '', 2000);
+    renderAdminOverview();
+  }
+});
+
+document.getElementById('form-new-collection').addEventListener('submit', e => {
+  e.preventDefault();
+  showAlert('col-error',''); showAlert('col-success','');
+  const condoId = document.getElementById('col-condo').value;
+  const pickupDate = document.getElementById('col-date').value || todayISO();
+  const center = document.getElementById('col-center').value.trim() || 'Ecoponto Parceiro';
+  const checked = [...document.querySelectorAll('#col-pending-codes input:checked')].map(i => i.value);
+  if(checked.length === 0){
+    showAlert('col-error','Selecione pelo menos um código pendente para associar à coleta.');
+    return;
+  }
+  const seq = String(db.collections.length + 1).padStart(3,'0');
+  const colId = `COL-${new Date().getFullYear()}-${seq}`;
+  const newCol = {
+    id: colId,
+    condoId,
+    pickupDate,
+    center,
+    status: 'coletado',
+    discardIds: checked,
+    machineWeights: null,
+    weighingDate: null,
+    distributionMode: 'individual',
+    notes: '',
+    validatedAt: null,
+    xpReleased: false
+  };
+  db.collections.push(newCol);
+  checked.forEach(did => {
+    const d = db.discards.find(x => x.id === did);
+    if(d){ d.collectionId = colId; d.status = 'em_transporte'; }
+  });
+  logAudit('Administrador', `Coleta ${colId} criada para ${getCondo(condoId)?.name||''} com ${checked.length} código(s).`);
+  saveDB(db);
+  showAlert('col-success',`Coleta ${colId} registrada! Avance o status ou vá em "Pesagem & Validação".`);
+  renderAdminApp();
+});
+
+document.getElementById('w-condo').addEventListener('change', () => renderAdminWeighingCollections());
+document.getElementById('w-collection').addEventListener('change', loadWeighingFormForCollection);
+document.getElementById('w-mode').addEventListener('change', toggleWeighingModeUI);
+['w-pp','w-metal','w-vidro'].forEach(id => document.getElementById(id).addEventListener('input', updateWeighingBalance));
+
+document.getElementById('btn-auto-split').addEventListener('click', () => {
+  const mw = getMachineWeightsInput();
+  const trs = [...document.querySelectorAll('#w-dist-tbody tr')];
+  if(trs.length === 0) return;
+  ['papelPlastico','metal','vidro'].forEach(cat => {
+    const total = mw[cat];
+    const base = Math.floor((total / trs.length) * 10) / 10;
+    let rem = Number((total - base * trs.length).toFixed(1));
+    trs.forEach((tr, idx) => {
+      const val = idx === 0 ? Number((base + rem).toFixed(1)) : base;
+      tr.querySelector(`[data-cat="${cat}"]`).value = val;
+    });
+  });
+  updateWeighingBalance();
+});
+
+document.getElementById('btn-save-weighing').addEventListener('click', () => processWeighing(false));
+document.getElementById('btn-validate-release').addEventListener('click', () => processWeighing(true));
+
+// Modais PDF e Celular
+document.getElementById('btn-open-pdf-resident').addEventListener('click', () => openPdfModal());
+document.getElementById('btn-open-pdf-admin').addEventListener('click', () => openPdfModal());
+document.getElementById('btn-close-pdf').addEventListener('click', () => document.getElementById('modal-pdf').classList.remove('active'));
+document.getElementById('pdf-condo').addEventListener('change', renderPdfPreview);
+document.getElementById('pdf-month').addEventListener('change', renderPdfPreview);
+document.getElementById('btn-print-pdf').addEventListener('click', () => { renderPdfPreview(); window.print(); });
+
+const modalPhone = document.getElementById('modal-phone');
+document.getElementById('btn-open-phone').addEventListener('click', () => {
+  document.getElementById('phone-url-text').textContent = FRONTEND_URL;
+  document.getElementById('qr-phone').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(FRONTEND_URL)}`;
+  modalPhone.classList.add('active');
+});
+document.getElementById('btn-close-phone').addEventListener('click', () => modalPhone.classList.remove('active'));
+document.getElementById('btn-ok-phone').addEventListener('click', () => modalPhone.classList.remove('active'));
+
+// Restauração automática de sessão
+try{
+  const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+  if(saved?.role === 'admin'){ enterAdmin(); }
+  else if(saved?.role === 'resident'){
+    const u = getUser(saved.userId);
+    if(u) enterResident(u, false);
+  }
+}catch(_){}
+})();
+</script>
+</body>
+</html>
